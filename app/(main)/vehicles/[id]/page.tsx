@@ -22,7 +22,7 @@ async function getVehicle(id: string) {
        seller:profiles(id, full_name, avatar_url, is_verified, business_name, phone, created_at, listing_count),
        images:vehicle_images(id, url, alt_text, is_primary, sort_order),
        features:vehicle_features(id, category, name),
-       reviews(id, rating, title, body, is_verified, created_at, reviewer:profiles(full_name, avatar_url))`
+       reviews(id, rating, title, body, is_verified, created_at, reviewer:profiles!reviewer_id(full_name, avatar_url))`
     )
     .eq(UUID_RE.test(id) ? "id" : "slug", id)
     .eq("status", "active")
