@@ -11,6 +11,8 @@ interface VehiclePageProps {
   params: Promise<{ id: string }>;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function getVehicle(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
@@ -22,7 +24,7 @@ async function getVehicle(id: string) {
        features:vehicle_features(id, category, name),
        reviews(id, rating, title, body, is_verified, created_at, reviewer:profiles(full_name, avatar_url))`
     )
-    .or(`id.eq.${id},slug.eq.${id}`)
+    .eq(UUID_RE.test(id) ? "id" : "slug", id)
     .eq("status", "active")
     .single();
 

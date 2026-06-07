@@ -11,6 +11,8 @@ interface RentPageProps {
   params: Promise<{ id: string }>;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function getVehicle(id: string) {
   const supabase = await createClient();
   const {
@@ -24,7 +26,7 @@ async function getVehicle(id: string) {
       `*, seller:profiles(id, full_name, avatar_url, is_verified, phone),
        images:vehicle_images(url, is_primary, sort_order)`
     )
-    .or(`id.eq.${id},slug.eq.${id}`)
+    .eq(UUID_RE.test(id) ? "id" : "slug", id)
     .eq("status", "active")
     .in("listing_type", ["rent", "both"])
     .single();
