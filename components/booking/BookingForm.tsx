@@ -39,7 +39,7 @@ export function BookingForm({ vehicle }: BookingFormProps) {
 
   const selectedInsurance = INSURANCE_OPTIONS.find((o) => o.id === insurance);
   const insuranceFee = (selectedInsurance?.price ?? 0) * days;
-  const deliveryFee = delivery ? 50 : 0;
+  const deliveryFee = delivery ? 30000 : 0;
 
   const pricing = useMemo(
     () =>
@@ -174,7 +174,7 @@ export function BookingForm({ vehicle }: BookingFormProps) {
               <Truck className="h-4 w-4" /> Vehicle Delivery
             </h2>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Have the car delivered to your location (+$50)
+              Have the car delivered to your location (+30,000 XAF)
             </p>
           </div>
           <Switch checked={delivery} onCheckedChange={setDelivery} />

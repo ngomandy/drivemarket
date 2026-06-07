@@ -83,7 +83,7 @@ export function AdvertisingTiers({ selected, onSelect }: AdvertisingTiersProps) 
                   <p className="text-2xl font-bold">Free</p>
                 ) : (
                   <p className="text-2xl font-bold">
-                    ${plan.price}
+                    {plan.price.toLocaleString("fr-CM")} XAF
                     <span className="text-sm font-normal text-muted-foreground">/30 days</span>
                   </p>
                 )}

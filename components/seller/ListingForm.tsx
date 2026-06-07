@@ -69,7 +69,7 @@ const schema = z.object({
   max_rental_days: z.coerce.number().default(30),
   city: z.string().min(1, "City is required"),
   state: z.string().min(1, "State is required"),
-  zip_code: z.string().min(5, "ZIP code is required"),
+  zip_code: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -162,7 +162,7 @@ export function ListingForm() {
 
       // If paid tier, go to Stripe checkout
       if (adTier !== "basic") {
-        const priceMap = { featured: 49, premium: 129 };
+        const priceMap = { featured: 29400, premium: 77400 };
         const res = await fetch("/api/stripe/checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -392,20 +392,16 @@ export function ListingForm() {
             <h3 className="font-semibold text-sm">Location</h3>
             <div className="grid grid-cols-3 gap-3">
               <div className="col-span-2">
-                <Label>City *</Label>
-                <Input {...register("city")} placeholder="Los Angeles" className="mt-1.5" />
+                <Label>Town / City *</Label>
+                <Input {...register("city")} placeholder="e.g. Douala" className="mt-1.5" />
                 {errors.city && <p className="text-xs text-destructive mt-1">{errors.city.message}</p>}
               </div>
               <div>
-                <Label>State *</Label>
+                <Label>Region *</Label>
                 <select {...register("state")} className="mt-1.5 w-full h-9 rounded-md border bg-background px-2 text-sm">
-                  <option value="">State</option>
+                  <option value="">Select region</option>
                   {US_STATES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                 </select>
-              </div>
-              <div>
-                <Label>ZIP Code *</Label>
-                <Input {...register("zip_code")} placeholder="90001" maxLength={5} className="mt-1.5" />
               </div>
             </div>
           </div>
@@ -422,15 +418,15 @@ export function ListingForm() {
                 <div>
                   <Label>Asking Price *</Label>
                   <div className="relative mt-1.5">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                    <Input type="number" {...register("sale_price")} className="pl-7" placeholder="25000" />
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">XAF</span>
+                    <Input type="number" {...register("sale_price")} className="pl-12" placeholder="5000000" />
                   </div>
                 </div>
                 <div>
                   <Label>MSRP (original price)</Label>
                   <div className="relative mt-1.5">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                    <Input type="number" {...register("msrp")} className="pl-7" placeholder="28500" />
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">XAF</span>
+                    <Input type="number" {...register("msrp")} className="pl-12" placeholder="6000000" />
                   </div>
                 </div>
               </div>
@@ -448,22 +444,22 @@ export function ListingForm() {
                 <div>
                   <Label>Daily Rate *</Label>
                   <div className="relative mt-1.5">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                    <Input type="number" {...register("rent_daily")} className="pl-7" placeholder="85" />
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">XAF</span>
+                    <Input type="number" {...register("rent_daily")} className="pl-12" placeholder="50000" />
                   </div>
                 </div>
                 <div>
                   <Label>Weekly Rate</Label>
                   <div className="relative mt-1.5">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                    <Input type="number" {...register("rent_weekly")} className="pl-7" placeholder="500" />
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">XAF</span>
+                    <Input type="number" {...register("rent_weekly")} className="pl-12" placeholder="300000" />
                   </div>
                 </div>
                 <div>
                   <Label>Monthly Rate</Label>
                   <div className="relative mt-1.5">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                    <Input type="number" {...register("rent_monthly")} className="pl-7" placeholder="1800" />
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">XAF</span>
+                    <Input type="number" {...register("rent_monthly")} className="pl-12" placeholder="1000000" />
                   </div>
                 </div>
               </div>
@@ -471,8 +467,8 @@ export function ListingForm() {
                 <div>
                   <Label>Security Deposit</Label>
                   <div className="relative mt-1.5">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                    <Input type="number" {...register("deposit_amount")} className="pl-7" placeholder="500" />
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">XAF</span>
+                    <Input type="number" {...register("deposit_amount")} className="pl-12" placeholder="200000" />
                   </div>
                 </div>
                 <div>
@@ -525,7 +521,7 @@ export function ListingForm() {
           </Button>
         ) : (
           <Button type="submit" disabled={submitting} size="lg">
-            {submitting ? "Submitting..." : adTier === "basic" ? "Submit Listing" : `Submit & Boost ($${adTier === "featured" ? "49" : "129"})`}
+            {submitting ? "Submitting..." : adTier === "basic" ? "Submit Listing" : `Submit & Boost (${adTier === "featured" ? "29,400" : "77,400"} XAF)`}
           </Button>
         )}
       </div>

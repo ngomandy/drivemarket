@@ -8,16 +8,16 @@ export function cn(...inputs: ClassValue[]) {
 
 export function formatPrice(amount: number, compact = false): string {
   if (compact && amount >= 1000) {
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat("fr-CM", {
       style: "currency",
-      currency: "USD",
+      currency: "XAF",
       notation: "compact",
       maximumFractionDigits: 1,
     }).format(amount);
   }
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("fr-CM", {
     style: "currency",
-    currency: "USD",
+    currency: "XAF",
     maximumFractionDigits: 0,
   }).format(amount);
 }
@@ -137,15 +137,15 @@ export const INSURANCE_OPTIONS = [
   {
     id: "basic",
     name: "Basic",
-    price: 15,
-    description: "Liability coverage, $2,000 deductible",
+    price: 9000,
+    description: "Liability coverage, 1,200,000 XAF deductible",
     features: ["Third-party liability", "Roadside assistance"],
   },
   {
     id: "standard",
     name: "Standard",
-    price: 29,
-    description: "Comprehensive coverage, $500 deductible",
+    price: 17400,
+    description: "Comprehensive coverage, 300,000 XAF deductible",
     features: [
       "Collision coverage",
       "Comprehensive coverage",
@@ -156,8 +156,8 @@ export const INSURANCE_OPTIONS = [
   {
     id: "premium",
     name: "Premium",
-    price: 49,
-    description: "Full coverage, $0 deductible",
+    price: 29400,
+    description: "Full coverage, 0 XAF deductible",
     features: [
       "Zero deductible",
       "Full collision & comprehensive",
