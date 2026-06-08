@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
+import { cookies } from "next/headers";
+import { LocaleProvider } from "@/lib/i18n/context";
+import { FavoritesHydrator } from "@/components/providers/FavoritesHydrator";
+import type { Locale } from "@/lib/i18n/translations";
 import "./globals.css";
 
 const inter = Inter({
@@ -48,13 +52,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const cookieStore = await cookies();
+  const raw = cookieStore.get("locale")?.value;
+  const locale: Locale = raw === "en" || raw === "fr" ? (raw as Locale) : "en";
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body className={`${inter.variable} font-sans`}>
         <ThemeProvider
           attribute="class"
@@ -62,7 +70,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <LocaleProvider initialLocale={locale}>
+            <FavoritesHydrator />
+            {children}
+          </LocaleProvider>
           <Toaster
             position="top-right"
             richColors

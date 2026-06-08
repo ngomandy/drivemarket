@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { VehicleCard } from "./VehicleCard";
 import { VehicleSkeleton } from "./VehicleSkeleton";
 import type { Vehicle, VehicleSearchFilters } from "@/types";
+import { useLocale } from "@/lib/i18n/context";
 
 interface VehicleGridProps {
   vehicles: Vehicle[];
@@ -22,6 +23,7 @@ export function VehicleGrid({
   isLoading,
 }: VehicleGridProps) {
   const router = useRouter();
+  const { t } = useLocale();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const currentPage = filters.page ?? 1;
@@ -43,17 +45,17 @@ export function VehicleGrid({
       <div className="flex items-center justify-between mb-4">
         <div className="text-sm text-muted-foreground">
           {isLoading ? (
-            "Searching..."
+            t.vehicleGrid.searching
           ) : total === 0 ? (
-            "No vehicles found"
+            t.vehicleGrid.noVehicles
           ) : (
             <>
               <span className="font-semibold text-foreground">
                 {total.toLocaleString()}
               </span>{" "}
-              vehicles found
+              {t.vehicleGrid.found}
               {total > perPage && (
-                <> · Showing {start}–{end}</>
+                <> · {t.vehicleGrid.showing} {start}–{end}</>
               )}
             </>
           )}
@@ -96,9 +98,9 @@ export function VehicleGrid({
       ) : vehicles.length === 0 ? (
         <div className="text-center py-24 border rounded-xl">
           <span className="text-5xl">🚗</span>
-          <h3 className="mt-4 font-semibold text-lg">No vehicles found</h3>
+          <h3 className="mt-4 font-semibold text-lg">{t.vehicleGrid.noVehicles}</h3>
           <p className="text-muted-foreground mt-1 text-sm max-w-sm mx-auto">
-            Try adjusting your filters or search terms to find more results.
+            {t.vehicleGrid.noVehiclesHint}
           </p>
         </div>
       ) : (
@@ -124,7 +126,7 @@ export function VehicleGrid({
             disabled={currentPage === 1}
             onClick={() => goToPage(currentPage - 1)}
           >
-            Previous
+            {t.vehicleGrid.previous}
           </Button>
           <div className="flex gap-1">
             {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
@@ -149,7 +151,7 @@ export function VehicleGrid({
             disabled={currentPage === totalPages}
             onClick={() => goToPage(currentPage + 1)}
           >
-            Next
+            {t.vehicleGrid.next}
           </Button>
         </div>
       )}

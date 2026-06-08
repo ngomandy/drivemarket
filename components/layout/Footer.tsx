@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Car, Twitter, Instagram, Facebook, Youtube } from "lucide-react";
+import { Twitter, Instagram, Facebook, Youtube } from "lucide-react";
 
 const FOOTER_LINKS = {
   "Buy & Rent": [
@@ -47,12 +47,15 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-5">
           {/* Brand */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-brand">
-                <Car className="h-5 w-5 text-white" />
+            <Link href="/" className="flex items-center gap-2.5 mb-4">
+              <div
+                className="flex h-9 w-9 items-center justify-center rounded-xl"
+                style={{ backgroundColor: "#0534FF" }}
+              >
+                <FooterSpeedometerIcon />
               </div>
-              <span className="font-bold text-lg">
-                Drive<span className="text-primary">Market</span>
+              <span className="font-black text-lg tracking-widest uppercase">
+                Drive<span style={{ color: "#0534FF" }}>Market</span>
               </span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
@@ -112,5 +115,28 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterSpeedometerIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="white"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 14.5 A9 9 0 0 1 20.5 14.5" />
+      <line x1="3.5" y1="14.5" x2="5.5" y2="14.5" />
+      <line x1="12" y1="5.5" x2="12" y2="7.5" />
+      <line x1="20.5" y1="14.5" x2="18.5" y2="14.5" />
+      <line x1="12" y1="14.5" x2="17.5" y2="8.5" strokeWidth="2.5" />
+      <circle cx="12" cy="14.5" r="1.5" fill="white" stroke="none" />
+    </svg>
   );
 }

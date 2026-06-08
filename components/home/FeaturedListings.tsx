@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { ArrowRight } from "lucide-react";
 import type { Vehicle } from "@/types";
+import { useLocale } from "@/lib/i18n/context";
 
 interface FeaturedListingsProps {
   featured: Vehicle[];
@@ -19,37 +20,38 @@ export function FeaturedListings({
   forSale,
   forRent,
 }: FeaturedListingsProps) {
+  const { t } = useLocale();
   return (
     <section className="py-14 bg-muted/20">
       <div className="container-page">
         <Tabs defaultValue="featured">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
-              <h2 className="section-heading">Vehicle Listings</h2>
+              <h2 className="section-heading">{t.listings.title}</h2>
               <p className="text-muted-foreground mt-1">
-                Handpicked vehicles updated daily
+                {t.listings.subtitle}
               </p>
             </div>
             <TabsList>
-              <TabsTrigger value="featured">✨ Featured</TabsTrigger>
-              <TabsTrigger value="sale">For Sale</TabsTrigger>
-              <TabsTrigger value="rent">For Rent</TabsTrigger>
+              <TabsTrigger value="featured">{t.listings.tabFeatured}</TabsTrigger>
+              <TabsTrigger value="sale">{t.listings.tabSale}</TabsTrigger>
+              <TabsTrigger value="rent">{t.listings.tabRent}</TabsTrigger>
             </TabsList>
           </div>
 
           <TabsContent value="featured">
-            <VehicleGrid vehicles={featured} />
-            <CTALink href="/vehicles?ad_tier=featured,premium" label="View all featured listings" />
+            <VehicleGrid vehicles={featured} noListingsLabel={t.listings.noListings} />
+            <CTALink href="/vehicles?ad_tier=featured,premium" label={t.listings.viewAllFeatured} />
           </TabsContent>
 
           <TabsContent value="sale">
-            <VehicleGrid vehicles={forSale} />
-            <CTALink href="/vehicles?listing_type=sale" label="Browse all cars for sale" />
+            <VehicleGrid vehicles={forSale} noListingsLabel={t.listings.noListings} />
+            <CTALink href="/vehicles?listing_type=sale" label={t.listings.browseForSale} />
           </TabsContent>
 
           <TabsContent value="rent">
-            <VehicleGrid vehicles={forRent} />
-            <CTALink href="/vehicles?listing_type=rent" label="Browse all rental cars" />
+            <VehicleGrid vehicles={forRent} noListingsLabel={t.listings.noListings} />
+            <CTALink href="/vehicles?listing_type=rent" label={t.listings.browseForRent} />
           </TabsContent>
         </Tabs>
       </div>
@@ -57,11 +59,11 @@ export function FeaturedListings({
   );
 }
 
-function VehicleGrid({ vehicles }: { vehicles: Vehicle[] }) {
+function VehicleGrid({ vehicles, noListingsLabel }: { vehicles: Vehicle[]; noListingsLabel: string }) {
   if (vehicles.length === 0) {
     return (
       <div className="text-center py-16 text-muted-foreground">
-        No listings available yet.
+        {noListingsLabel}
       </div>
     );
   }

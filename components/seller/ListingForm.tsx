@@ -76,6 +76,12 @@ type FormData = z.infer<typeof schema>;
 
 const STEPS = ["Basic Info", "Details", "Pricing", "Photos", "Boost"];
 
+const STEP_FIELD_MAP: Record<number, string[]> = {
+  0: ["title", "listing_type", "make", "model", "trim", "year", "vin", "description"],
+  1: ["body_type", "condition", "fuel_type", "transmission", "mileage", "engine", "horsepower", "drivetrain", "exterior_color", "interior_color", "doors", "seats", "accident_history", "service_records", "city", "state"],
+  2: ["sale_price", "msrp", "price_negotiable", "rent_daily", "rent_weekly", "rent_monthly", "deposit_amount", "min_rental_days", "max_rental_days"],
+};
+
 export function ListingForm() {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -113,6 +119,18 @@ export function ListingForm() {
     setSelectedFeatures((prev) =>
       prev.includes(name) ? prev.filter((f) => f !== name) : [...prev, name]
     );
+  };
+
+  const onValidationError = (errs: Record<string, unknown>) => {
+    const errorFields = Object.keys(errs);
+    for (let i = 0; i <= 2; i++) {
+      if (STEP_FIELD_MAP[i].some((f) => errorFields.includes(f))) {
+        setStep(i);
+        toast.error("Please fill in the required fields before submitting.");
+        return;
+      }
+    }
+    toast.error("Please check the form for errors.");
   };
 
   const onSubmit = async (data: FormData) => {
@@ -188,7 +206,7 @@ export function ListingForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(onSubmit, onValidationError)}>
       {/* Step Indicator */}
       <div className="flex items-center gap-2 mb-8 overflow-x-auto pb-2">
         {STEPS.map((label, i) => (
@@ -402,6 +420,7 @@ export function ListingForm() {
                   <option value="">Select region</option>
                   {US_STATES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                 </select>
+                {errors.state && <p className="text-xs text-destructive mt-1">{errors.state.message}</p>}
               </div>
             </div>
           </div>

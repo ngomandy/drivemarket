@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/client";
 import { Eye, EyeOff, Mail } from "lucide-react";
+import { useLocale } from "@/lib/i18n/context";
 
 const schema = z.object({
   email: z.string().email("Invalid email"),
@@ -24,6 +25,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") || "/dashboard/buyer";
+  const { t } = useLocale();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -42,8 +44,7 @@ function LoginForm() {
       return;
     }
     toast.success("Welcome back!");
-    router.push(redirectTo);
-    router.refresh();
+    window.location.href = redirectTo;
   };
 
   const signInWithGoogle = async () => {
@@ -63,9 +64,9 @@ function LoginForm() {
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="text-2xl font-bold text-center mb-1">Welcome back</h1>
+      <h1 className="text-2xl font-bold text-center mb-1">{t.auth.welcomeBack}</h1>
       <p className="text-center text-muted-foreground text-sm mb-8">
-        Sign in to your DriveMarket account
+        {t.auth.signInSubtitle}
       </p>
 
       <Button
@@ -81,37 +82,37 @@ function LoginForm() {
           <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
           <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
         </svg>
-        {googleLoading ? "Redirecting..." : "Continue with Google"}
+        {googleLoading ? t.auth.redirecting : t.auth.continueWithGoogle}
       </Button>
 
       <div className="flex items-center gap-3 my-5">
         <Separator className="flex-1" />
-        <span className="text-xs text-muted-foreground">or</span>
+        <span className="text-xs text-muted-foreground">{t.auth.or}</span>
         <Separator className="flex-1" />
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <Label>Email</Label>
+          <Label>{t.auth.email}</Label>
           <div className="relative mt-1.5">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input {...register("email")} type="email" placeholder="you@example.com" className="pl-9 h-11" />
+            <Input {...register("email")} type="email" placeholder={t.auth.emailPlaceholder} className="pl-9 h-11" />
           </div>
           {errors.email && <p className="text-xs text-destructive mt-1">{errors.email.message}</p>}
         </div>
 
         <div>
           <div className="flex justify-between mb-1.5">
-            <Label>Password</Label>
+            <Label>{t.auth.password}</Label>
             <Link href="/forgot-password" className="text-xs text-primary hover:underline">
-              Forgot password?
+              {t.auth.forgotPassword}
             </Link>
           </div>
           <div className="relative">
             <Input
               {...register("password")}
               type={showPassword ? "text" : "password"}
-              placeholder="••••••••"
+              placeholder={t.auth.passwordPlaceholder}
               className="pr-10 h-11"
             />
             <button
@@ -126,14 +127,14 @@ function LoginForm() {
         </div>
 
         <Button type="submit" disabled={loading} className="w-full h-11 font-semibold">
-          {loading ? "Signing in..." : "Sign In"}
+          {loading ? t.auth.signingIn : t.auth.signIn}
         </Button>
       </form>
 
       <p className="text-center text-sm text-muted-foreground mt-6">
-        Don&apos;t have an account?{" "}
+        {t.auth.noAccount}{" "}
         <Link href="/register" className="text-primary font-medium hover:underline">
-          Create one free
+          {t.auth.createFree}
         </Link>
       </p>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useFavoritesStore } from "@/store/favoritesStore";
 import { createClient } from "@/lib/supabase/client";
 import type { Vehicle } from "@/types";
+import { useLocale } from "@/lib/i18n/context";
 
 interface VehicleSidebarProps {
   vehicle: Vehicle & { avg_rating: number | null };
@@ -42,6 +43,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
   const router = useRouter();
   const { user } = useAuthStore();
   const { isFavorite, addFavorite, removeFavorite } = useFavoritesStore();
+  const { t } = useLocale();
   const [showContact, setShowContact] = useState(false);
   const [showFinancing, setShowFinancing] = useState(false);
   const [contactMessage, setContactMessage] = useState("");
@@ -52,7 +54,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
   const isForRent = ["rent", "both"].includes(vehicle.listing_type);
 
   const handleFavorite = async () => {
-    if (!user) { toast.error("Sign in to save favorites"); return; }
+    if (!user) { toast.error(t.vehicleSidebar.signInToFav); return; }
     const supabase = createClient();
     if (favorited) {
       removeFavorite(vehicle.id);
@@ -60,7 +62,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
     } else {
       addFavorite(vehicle.id);
       await supabase.from("favorites").insert({ user_id: user.id, vehicle_id: vehicle.id });
-      toast.success("Saved to favorites");
+      toast.success(t.vehicleSidebar.savedToFav);
     }
   };
 
@@ -70,7 +72,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
       await navigator.share({ title: getVehicleTitle(vehicle), url });
     } else {
       await navigator.clipboard.writeText(url);
-      toast.success("Link copied to clipboard");
+      toast.success(t.vehicleSidebar.linkCopied);
     }
   };
 
@@ -103,7 +105,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
     setSending(false);
     setContactMessage("");
     setShowContact(false);
-    toast.success("Message sent to seller!");
+    toast.success(t.vehicleSidebar.messageSent);
   };
 
   const handleRentNow = () => {
@@ -154,14 +156,14 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
                 </div>
               )}
               {vehicle.price_negotiable && (
-                <p className="text-xs text-muted-foreground mt-0.5">Price negotiable</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{t.vehicleSidebar.negotiable}</p>
               )}
             </div>
           )}
           {isForRent && vehicle.rent_daily && (
             <div className={isForSale ? "mt-2 pt-2 border-t" : ""}>
               <span className="text-2xl font-bold">{formatPrice(vehicle.rent_daily)}</span>
-              <span className="text-muted-foreground">/day</span>
+              <span className="text-muted-foreground">{t.vehicleSidebar.perDay}</span>
               {vehicle.rent_weekly && (
                 <div className="text-sm text-muted-foreground">
                   {formatPrice(vehicle.rent_weekly)}/week · {vehicle.rent_monthly ? `${formatPrice(vehicle.rent_monthly)}/month` : ""}
@@ -194,7 +196,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
               className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold gap-2"
             >
               <Calendar className="h-5 w-5" />
-              Rent Now
+              {t.vehicleSidebar.rentNow}
             </Button>
           )}
           {isForSale && vehicle.sale_price && (
@@ -204,7 +206,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
               className="w-full font-semibold gap-2"
             >
               <ShoppingCart className="h-5 w-5" />
-              Buy Now
+              {t.vehicleSidebar.buyNow}
             </Button>
           )}
           <Button
@@ -214,7 +216,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
             onClick={() => setShowContact(!showContact)}
           >
             <MessageSquare className="h-5 w-5" />
-            Contact Seller
+            {t.vehicleSidebar.contactSeller}
             {showContact ? <ChevronUp className="h-4 w-4 ml-auto" /> : <ChevronDown className="h-4 w-4 ml-auto" />}
           </Button>
         </div>
@@ -223,7 +225,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
         {showContact && (
           <div className="mt-3 space-y-3 border-t pt-3">
             <Textarea
-              placeholder="Hi, I'm interested in this vehicle. Is it still available?"
+              placeholder={t.vehicleSidebar.messagePlaceholder}
               value={contactMessage}
               onChange={(e) => setContactMessage(e.target.value)}
               rows={4}
@@ -234,7 +236,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
               disabled={sending || !contactMessage.trim()}
               className="w-full"
             >
-              {sending ? "Sending..." : "Send Message"}
+              {sending ? t.vehicleSidebar.sending : t.vehicleSidebar.sendMessage}
             </Button>
           </div>
         )}
@@ -248,7 +250,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
             onClick={handleFavorite}
           >
             <Heart className={`h-4 w-4 ${favorited ? "fill-red-500 text-red-500" : ""}`} />
-            {favorited ? "Saved" : "Save"}
+            {favorited ? t.vehicleSidebar.saved : t.vehicleSidebar.save}
           </Button>
           <Button
             variant="outline"
@@ -257,7 +259,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
             onClick={handleShare}
           >
             <Share2 className="h-4 w-4" />
-            Share
+            {t.vehicleSidebar.share}
           </Button>
         </div>
       </div>
@@ -269,7 +271,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
             className="w-full flex items-center justify-between p-4 text-sm font-semibold hover:bg-muted/50 transition-colors"
             onClick={() => setShowFinancing(!showFinancing)}
           >
-            <span>💳 Financing Calculator</span>
+            <span>{t.vehicleSidebar.financingCalc}</span>
             {showFinancing ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
           {showFinancing && (
@@ -282,11 +284,11 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
 
       {/* Trust */}
       <div className="bg-muted/30 rounded-xl border p-4 space-y-2.5">
-        {[
-          { icon: Shield, text: "Secure payments via Stripe" },
-          { icon: BadgeCheck, text: "Seller identity verified" },
-          { icon: Star, text: "Buyer protection guarantee" },
-        ].map(({ icon: Icon, text }) => (
+        {([
+          { icon: Shield, text: t.vehicleSidebar.securePayments },
+          { icon: BadgeCheck, text: t.vehicleSidebar.sellerVerified },
+          { icon: Star, text: t.vehicleSidebar.buyerProtection },
+        ] as { icon: React.ElementType; text: string }[]).map(({ icon: Icon, text }) => (
           <div key={text} className="flex items-center gap-2.5 text-sm text-muted-foreground">
             <Icon className="h-4 w-4 shrink-0 text-blue-500" />
             {text}

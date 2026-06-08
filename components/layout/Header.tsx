@@ -5,10 +5,8 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import {
-  Car,
   Heart,
   Bell,
-  User,
   Menu,
   X,
   Sun,
@@ -20,6 +18,8 @@ import {
 import { cn } from "@/lib/utils/formatters";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store/authStore";
+import { useLocale } from "@/lib/i18n/context";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -30,14 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { getInitials } from "@/lib/utils/formatters";
-
-const NAV_LINKS = [
-  { href: "/vehicles?listing_type=sale", label: "Buy" },
-  { href: "/vehicles?listing_type=rent", label: "Rent" },
-  { href: "/sell", label: "Sell" },
-];
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -45,6 +38,14 @@ export function Header() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const { user, profile, reset } = useAuthStore();
+  const { t } = useLocale();
+
+  const NAV_LINKS = [
+    { href: "/vehicles?listing_type=sale", label: t.nav.buy },
+    { href: "/vehicles?listing_type=rent", label: t.nav.rent },
+    { href: "/sell", label: t.nav.sell },
+    ...(user ? [{ href: "/messages", label: t.messages.title }] : []),
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -73,12 +74,15 @@ export function Header() {
       <div className="container-page">
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-brand">
-              <Car className="h-5 w-5 text-white" />
+          <Link href="/" className="flex items-center gap-2.5 shrink-0">
+            <div
+              className="flex h-9 w-9 items-center justify-center rounded-xl"
+              style={{ backgroundColor: "#0534FF" }}
+            >
+              <SpeedometerIcon />
             </div>
-            <span className="font-bold text-xl tracking-tight hidden sm:block">
-              Drive<span className="text-primary">Market</span>
+            <span className="font-black text-lg tracking-widest uppercase select-none">
+              Drive<span style={{ color: "#0534FF" }}>Market</span>
             </span>
           </Link>
 
@@ -108,6 +112,8 @@ export function Header() {
               </Button>
             </Link>
 
+            <LanguageSwitcher />
+
             {/* Theme Toggle */}
             <Button
               variant="ghost"
@@ -129,12 +135,7 @@ export function Header() {
                 </Link>
 
                 <Button variant="ghost" size="icon" aria-label="Notifications">
-                  <div className="relative">
-                    <Bell className="h-5 w-5" />
-                    <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
-                      3
-                    </Badge>
-                  </div>
+                  <Bell className="h-5 w-5" />
                 </Button>
 
                 <DropdownMenu>
@@ -167,31 +168,31 @@ export function Header() {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link href="/dashboard/buyer">My Dashboard</Link>
+                      <Link href="/dashboard/buyer">{t.nav.myDashboard}</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href="/favorites">Saved Vehicles</Link>
+                      <Link href="/favorites">{t.nav.savedVehicles}</Link>
                     </DropdownMenuItem>
                     {profile?.role === "seller" ||
                     profile?.role === "dealer" ? (
                       <DropdownMenuItem asChild>
-                        <Link href="/dashboard/seller">Seller Dashboard</Link>
+                        <Link href="/dashboard/seller">{t.nav.sellerDashboard}</Link>
                       </DropdownMenuItem>
                     ) : null}
                     {profile?.role === "admin" && (
                       <DropdownMenuItem asChild>
-                        <Link href="/dashboard/admin">Admin Panel</Link>
+                        <Link href="/dashboard/admin">{t.nav.adminPanel}</Link>
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link href="/profile">Profile Settings</Link>
+                      <Link href="/profile">{t.nav.profileSettings}</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={handleSignOut}
                       className="text-destructive focus:text-destructive"
                     >
-                      Sign Out
+                      {t.nav.signOut}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -200,13 +201,13 @@ export function Header() {
               <div className="flex items-center gap-2">
                 <Link href="/login" className="hidden sm:block">
                   <Button variant="ghost" size="sm">
-                    Sign In
+                    {t.nav.signIn}
                   </Button>
                 </Link>
                 <Link href="/sell/new">
                   <Button size="sm" className="gap-1.5">
                     <Plus className="h-4 w-4" />
-                    <span className="hidden sm:block">List a Car</span>
+                    <span className="hidden sm:block">{t.nav.listACar}</span>
                   </Button>
                 </Link>
               </div>
@@ -248,11 +249,11 @@ export function Header() {
                 <hr className="my-2" />
                 <Link href="/login" onClick={() => setMobileOpen(false)}>
                   <Button variant="outline" className="w-full">
-                    Sign In
+                    {t.nav.signIn}
                   </Button>
                 </Link>
                 <Link href="/register" onClick={() => setMobileOpen(false)}>
-                  <Button className="w-full">Create Account</Button>
+                  <Button className="w-full">{t.nav.createAccount}</Button>
                 </Link>
               </>
             )}
@@ -260,5 +261,32 @@ export function Header() {
         </div>
       )}
     </header>
+  );
+}
+
+function SpeedometerIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="white"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Outer arc — semicircle top half */}
+      <path d="M3.5 14.5 A9 9 0 0 1 20.5 14.5" />
+      {/* Tick marks at 9 o'clock, 12 o'clock, 3 o'clock */}
+      <line x1="3.5" y1="14.5" x2="5.5" y2="14.5" />
+      <line x1="12" y1="5.5" x2="12" y2="7.5" />
+      <line x1="20.5" y1="14.5" x2="18.5" y2="14.5" />
+      {/* Needle — pointing upper-right (fast) */}
+      <line x1="12" y1="14.5" x2="17.5" y2="8.5" strokeWidth="2.5" />
+      {/* Centre pivot dot */}
+      <circle cx="12" cy="14.5" r="1.5" fill="white" stroke="none" />
+    </svg>
   );
 }

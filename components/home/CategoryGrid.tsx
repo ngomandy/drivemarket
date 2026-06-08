@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useLocale } from "@/lib/i18n/context";
 
 const CATEGORIES = [
   {
@@ -71,16 +72,17 @@ const CATEGORIES = [
 ];
 
 export function CategoryGrid() {
+  const { t } = useLocale();
   return (
     <section className="py-14 container-page">
       <div className="mb-8">
-        <h2 className="section-heading">Browse by Category</h2>
+        <h2 className="section-heading">{t.categories.title}</h2>
         <p className="text-muted-foreground mt-1">
-          Find exactly what you&apos;re looking for
+          {t.categories.subtitle}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {CATEGORIES.map((cat, i) => (
           <motion.div
             key={cat.label}
@@ -91,11 +93,13 @@ export function CategoryGrid() {
           >
             <Link
               href={cat.href}
-              className={`flex flex-col items-center justify-center gap-2 rounded-xl border p-5 text-center transition-all duration-200 hover:shadow-card-hover hover:-translate-y-0.5 bg-gradient-to-br ${cat.bg} ${cat.border}`}
+              className={`flex flex-col items-center justify-center gap-3 rounded-2xl border p-6 text-center transition-all duration-200 hover:shadow-card-hover hover:-translate-y-1 bg-gradient-to-br ${cat.bg} ${cat.border}`}
             >
-              <span className="text-3xl">{cat.icon}</span>
-              <span className="font-semibold text-sm">{cat.label}</span>
-              <span className="text-xs text-muted-foreground">{cat.count}</span>
+              <span className="text-4xl">{cat.icon}</span>
+              <div>
+                <div className="font-semibold text-sm">{cat.label}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">{cat.count}</div>
+              </div>
             </Link>
           </motion.div>
         ))}

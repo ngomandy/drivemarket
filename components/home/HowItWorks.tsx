@@ -1,33 +1,30 @@
+"use client";
+
 import { Search, Car, CreditCard, Key } from "lucide-react";
+import { useLocale } from "@/lib/i18n/context";
 
-const BUY_STEPS = [
-  { icon: Search, title: "Search & Filter", description: "Use our powerful search to find vehicles by make, model, price, location, and 30+ other filters." },
-  { icon: Car, title: "Compare & Inspect", description: "Review high-res photos, specs, history reports, and verified seller reviews." },
-  { icon: CreditCard, title: "Secure Purchase", description: "Make an offer, get financing, or buy outright with our secure payment platform." },
-  { icon: Key, title: "Drive Away", description: "Complete the paperwork online and arrange delivery or pickup at your convenience." },
-];
-
-const RENT_STEPS = [
-  { icon: Search, title: "Pick Your Car", description: "Filter by date, location, vehicle type, and budget to find the perfect rental." },
-  { icon: CreditCard, title: "Book Instantly", description: "Choose your dates, select insurance coverage, and book in under 2 minutes." },
-  { icon: Key, title: "Pick Up or Deliver", description: "Pick up at the seller's location or have it delivered to your door." },
-  { icon: Car, title: "Return Stress-Free", description: "Return on time and our team handles the rest. Easy, transparent, no surprises." },
-];
+const BUY_ICONS = [Search, Car, CreditCard, Key];
+const RENT_ICONS = [Search, CreditCard, Key, Car];
 
 export function HowItWorks() {
+  const { t } = useLocale();
+
+  const buySteps = t.howItWorks.buySteps.map((s, i) => ({ icon: BUY_ICONS[i], ...s }));
+  const rentSteps = t.howItWorks.rentSteps.map((s, i) => ({ icon: RENT_ICONS[i], ...s }));
+
   return (
     <section className="py-16 bg-muted/30">
       <div className="container-page">
         <div className="text-center mb-12">
-          <h2 className="section-heading">How It Works</h2>
+          <h2 className="section-heading">{t.howItWorks.title}</h2>
           <p className="text-muted-foreground mt-2">
-            Simple, transparent, and built around you
+            {t.howItWorks.subtitle}
           </p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-10">
-          <StepsCard title="Buying a Car" steps={BUY_STEPS} accent="blue" />
-          <StepsCard title="Renting a Car" steps={RENT_STEPS} accent="orange" />
+          <StepsCard title={t.howItWorks.buyingTitle} steps={buySteps} accent="blue" stepLabel={t.howItWorks.step} />
+          <StepsCard title={t.howItWorks.rentingTitle} steps={rentSteps} accent="orange" stepLabel={t.howItWorks.step} />
         </div>
       </div>
     </section>
@@ -38,10 +35,12 @@ function StepsCard({
   title,
   steps,
   accent,
+  stepLabel,
 }: {
   title: string;
   steps: { icon: React.FC<{ className?: string }>; title: string; description: string }[];
   accent: "blue" | "orange";
+  stepLabel: string;
 }) {
   const accentClasses = {
     blue: {
@@ -74,7 +73,7 @@ function StepsCard({
               <div className="flex items-center gap-2 mb-1">
                 <span className={`h-2 w-2 rounded-full ${accentClasses.dot}`} />
                 <h4 className="font-semibold text-sm">
-                  Step {i + 1}: {title}
+                  {stepLabel} {i + 1}: {title}
                 </h4>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">

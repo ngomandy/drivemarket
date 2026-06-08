@@ -4,10 +4,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice, relativeTime } from "@/lib/utils/formatters";
-import {
-  Eye, Heart, MessageSquare, TrendingUp, Plus, ArrowRight,
-  Car, DollarSign, Star, Zap,
-} from "lucide-react";
+import { Eye, Heart, MessageSquare, Plus, ArrowRight, Car, Zap } from "lucide-react";
+import { getTranslations } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Seller Dashboard" };
@@ -44,13 +42,16 @@ export default async function SellerDashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { vehicles, bookings, profile, stats } = await getSellerData(user.id);
+  const [{ vehicles, bookings, profile, stats }, { t }] = await Promise.all([
+    getSellerData(user.id),
+    getTranslations(),
+  ]);
 
   const STAT_CARDS = [
-    { label: "Active Listings", value: stats.activeListings, icon: Car, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950/30" },
-    { label: "Total Views", value: stats.totalViews.toLocaleString(), icon: Eye, color: "text-purple-500", bg: "bg-purple-50 dark:bg-purple-950/30" },
-    { label: "Saved by Users", value: stats.totalFavorites, icon: Heart, color: "text-red-500", bg: "bg-red-50 dark:bg-red-950/30" },
-    { label: "Total Inquiries", value: stats.totalInquiries, icon: MessageSquare, color: "text-green-500", bg: "bg-green-50 dark:bg-green-950/30" },
+    { label: t.sellerDashboard.activeListings, value: stats.activeListings, icon: Car, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950/30" },
+    { label: t.sellerDashboard.totalViews, value: stats.totalViews.toLocaleString(), icon: Eye, color: "text-purple-500", bg: "bg-purple-50 dark:bg-purple-950/30" },
+    { label: t.sellerDashboard.savedByUsers, value: stats.totalFavorites, icon: Heart, color: "text-red-500", bg: "bg-red-50 dark:bg-red-950/30" },
+    { label: t.sellerDashboard.totalInquiries, value: stats.totalInquiries, icon: MessageSquare, color: "text-green-500", bg: "bg-green-50 dark:bg-green-950/30" },
   ];
 
   return (
@@ -58,15 +59,15 @@ export default async function SellerDashboardPage() {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Seller Dashboard</h1>
+          <h1 className="text-2xl font-bold">{t.sellerDashboard.title}</h1>
           <p className="text-muted-foreground mt-0.5">
-            Welcome back, {profile?.full_name || "Seller"}
+            {t.sellerDashboard.welcomeBack}, {profile?.full_name || "Seller"}
           </p>
         </div>
         <Link href="/sell/new">
           <Button className="gap-2">
             <Plus className="h-4 w-4" />
-            New Listing
+            {t.sellerDashboard.newListing}
           </Button>
         </Link>
       </div>
@@ -89,9 +90,9 @@ export default async function SellerDashboardPage() {
       {/* Listings */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-lg">Your Listings</h2>
+          <h2 className="font-semibold text-lg">{t.sellerDashboard.yourListings}</h2>
           <Link href="/dashboard/seller/listings" className="text-sm text-primary hover:underline flex items-center gap-1">
-            View all <ArrowRight className="h-3.5 w-3.5" />
+            {t.sellerDashboard.viewAll} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
         <div className="bg-card rounded-xl border divide-y">
@@ -130,12 +131,12 @@ export default async function SellerDashboardPage() {
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <Link href={`/vehicles/${v.slug || v.id}`}>
-                      <Button variant="ghost" size="sm" className="text-xs h-7">View</Button>
+                      <Button variant="ghost" size="sm" className="text-xs h-7">{t.sellerDashboard.view}</Button>
                     </Link>
-                    <Button variant="outline" size="sm" className="text-xs h-7">Edit</Button>
+                    <Button variant="outline" size="sm" className="text-xs h-7">{t.sellerDashboard.edit}</Button>
                     {v.ad_tier === "basic" && v.status === "active" && (
                       <Button size="sm" className="text-xs h-7 gap-1 bg-amber-500 hover:bg-amber-600 text-white">
-                        <Zap className="h-3 w-3" /> Boost
+                        <Zap className="h-3 w-3" /> {t.sellerDashboard.boost}
                       </Button>
                     )}
                   </div>
@@ -145,9 +146,9 @@ export default async function SellerDashboardPage() {
           ) : (
             <div className="text-center py-14">
               <Car className="h-10 w-10 mx-auto mb-3 text-muted-foreground/50" />
-              <h3 className="font-semibold mb-1">No listings yet</h3>
-              <p className="text-sm text-muted-foreground mb-4">Create your first listing to start selling</p>
-              <Link href="/sell/new"><Button>Post a Listing</Button></Link>
+              <h3 className="font-semibold mb-1">{t.sellerDashboard.noListings}</h3>
+              <p className="text-sm text-muted-foreground mb-4">{t.sellerDashboard.noListingsMsg}</p>
+              <Link href="/sell/new"><Button>{t.sellerDashboard.postListing}</Button></Link>
             </div>
           )}
         </div>
@@ -156,7 +157,7 @@ export default async function SellerDashboardPage() {
       {/* Recent Bookings */}
       {bookings && bookings.length > 0 && (
         <div>
-          <h2 className="font-semibold text-lg mb-4">Recent Rental Bookings</h2>
+          <h2 className="font-semibold text-lg mb-4">{t.sellerDashboard.recentBookings}</h2>
           <div className="bg-card rounded-xl border divide-y">
             {bookings.map((b) => (
               <div key={b.id} className="flex items-center justify-between p-4">
@@ -165,7 +166,7 @@ export default async function SellerDashboardPage() {
                     {b.vehicle?.year} {b.vehicle?.make} {b.vehicle?.model}
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    by {b.renter?.full_name || "Unknown"} · {relativeTime(b.created_at)}
+                    {t.sellerDashboard.by} {b.renter?.full_name || t.sellerDashboard.unknown} · {relativeTime(b.created_at)}
                   </div>
                 </div>
                 <div className="text-right">

@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatPrice, formatDateRange, relativeTime } from "@/lib/utils/formatters";
+import { formatPrice, formatDateRange } from "@/lib/utils/formatters";
 import { Heart, Car, Search, Bell } from "lucide-react";
+import { getTranslations } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "My Dashboard" };
@@ -14,7 +15,7 @@ export default async function BuyerDashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: bookings }, { data: favorites }, { data: profile }] = await Promise.all([
+  const [{ data: bookings }, { data: favorites }, { data: profile }, { t }] = await Promise.all([
     supabase
       .from("bookings")
       .select(`*, vehicle:vehicles(title, make, model, year, thumbnail_url, slug, city, state)`)
@@ -28,25 +29,28 @@ export default async function BuyerDashboardPage() {
       .order("created_at", { ascending: false })
       .limit(6),
     supabase.from("profiles").select("*").eq("id", user.id).single(),
+    getTranslations(),
   ]);
+
+  const quickActions = [
+    { href: "/vehicles?listing_type=sale", icon: Car, label: t.buyerDashboard.browseCars, color: "bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400" },
+    { href: "/vehicles?listing_type=rent", icon: Search, label: t.buyerDashboard.rentCar, color: "bg-orange-50 dark:bg-orange-950/30 text-orange-600" },
+    { href: "/favorites", icon: Heart, label: t.buyerDashboard.savedVehicles, color: "bg-red-50 dark:bg-red-950/30 text-red-600" },
+    { href: "/profile", icon: Bell, label: t.buyerDashboard.notifications, color: "bg-purple-50 dark:bg-purple-950/30 text-purple-600" },
+  ];
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">My Dashboard</h1>
+        <h1 className="text-2xl font-bold">{t.buyerDashboard.title}</h1>
         <p className="text-muted-foreground mt-0.5">
-          Welcome back, {profile?.full_name?.split(" ")[0] || "there"}!
+          {t.buyerDashboard.welcomeBack}, {profile?.full_name?.split(" ")[0] || "there"}!
         </p>
       </div>
 
       {/* Quick Actions */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { href: "/vehicles?listing_type=sale", icon: Car, label: "Browse Cars", color: "bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400" },
-          { href: "/vehicles?listing_type=rent", icon: Search, label: "Rent a Car", color: "bg-orange-50 dark:bg-orange-950/30 text-orange-600" },
-          { href: "/favorites", icon: Heart, label: "Saved Vehicles", color: "bg-red-50 dark:bg-red-950/30 text-red-600" },
-          { href: "/profile", icon: Bell, label: "Notifications", color: "bg-purple-50 dark:bg-purple-950/30 text-purple-600" },
-        ].map(({ href, icon: Icon, label, color }) => (
+        {quickActions.map(({ href, icon: Icon, label, color }) => (
           <Link key={href} href={href} className="bg-card rounded-xl border p-4 flex flex-col items-center gap-2 hover:shadow-card-hover transition-all">
             <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${color}`}>
               <Icon className="h-5 w-5" />
@@ -58,7 +62,7 @@ export default async function BuyerDashboardPage() {
 
       {/* Rental Bookings */}
       <div>
-        <h2 className="font-semibold text-lg mb-4">My Rental Bookings</h2>
+        <h2 className="font-semibold text-lg mb-4">{t.buyerDashboard.myRentalBookings}</h2>
         {bookings && bookings.length > 0 ? (
           <div className="bg-card rounded-xl border divide-y">
             {bookings.map((b) => (
@@ -93,10 +97,10 @@ export default async function BuyerDashboardPage() {
         ) : (
           <div className="bg-card rounded-xl border text-center py-12">
             <Car className="h-10 w-10 mx-auto mb-3 text-muted-foreground/40" />
-            <p className="font-medium mb-1">No bookings yet</p>
-            <p className="text-sm text-muted-foreground mb-4">Find your first rental</p>
+            <p className="font-medium mb-1">{t.buyerDashboard.noBookings}</p>
+            <p className="text-sm text-muted-foreground mb-4">{t.buyerDashboard.noBookingsMsg}</p>
             <Link href="/vehicles?listing_type=rent">
-              <Button>Browse Rentals</Button>
+              <Button>{t.buyerDashboard.browseRentals}</Button>
             </Link>
           </div>
         )}
@@ -105,9 +109,9 @@ export default async function BuyerDashboardPage() {
       {/* Saved Vehicles */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-lg">Saved Vehicles</h2>
+          <h2 className="font-semibold text-lg">{t.buyerDashboard.savedVehicles}</h2>
           {favorites && favorites.length > 0 && (
-            <Link href="/favorites" className="text-sm text-primary hover:underline">View all</Link>
+            <Link href="/favorites" className="text-sm text-primary hover:underline">{t.buyerDashboard.viewAll}</Link>
           )}
         </div>
         {favorites && favorites.length > 0 ? (
@@ -139,10 +143,10 @@ export default async function BuyerDashboardPage() {
         ) : (
           <div className="bg-card rounded-xl border text-center py-12">
             <Heart className="h-10 w-10 mx-auto mb-3 text-muted-foreground/40" />
-            <p className="font-medium mb-1">No saved vehicles</p>
-            <p className="text-sm text-muted-foreground mb-4">Heart any listing to save it here</p>
+            <p className="font-medium mb-1">{t.buyerDashboard.noSaved}</p>
+            <p className="text-sm text-muted-foreground mb-4">{t.buyerDashboard.noSavedMsg}</p>
             <Link href="/vehicles">
-              <Button variant="outline">Browse Vehicles</Button>
+              <Button variant="outline">{t.buyerDashboard.browseVehicles}</Button>
             </Link>
           </div>
         )}

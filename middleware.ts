@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_ROUTES = ["/dashboard", "/profile", "/favorites", "/sell/new"];
+const PROTECTED_ROUTES = ["/dashboard", "/profile", "/favorites", "/sell/new", "/rent"];
 const AUTH_ROUTES = ["/login", "/register"];
 
 export async function middleware(request: NextRequest) {
@@ -46,7 +46,15 @@ export async function middleware(request: NextRequest) {
 
   if (isAuthRoute && user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard/buyer";
+    const redirectTo = request.nextUrl.searchParams.get("redirectTo");
+    // Only honour internal relative paths to prevent open-redirect attacks
+    if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")) {
+      url.pathname = redirectTo;
+      url.search = "";
+    } else {
+      url.pathname = "/dashboard/buyer";
+      url.search = "";
+    }
     return NextResponse.redirect(url);
   }
 

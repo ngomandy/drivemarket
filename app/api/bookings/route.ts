@@ -28,7 +28,8 @@ export async function POST(req: NextRequest) {
     .select("id")
     .eq("vehicle_id", vehicle_id)
     .in("status", ["confirmed", "active"])
-    .or(`pickup_date.lte.${return_date},return_date.gte.${pickup_date}`);
+    .lte("pickup_date", return_date)
+    .gte("return_date", pickup_date);
 
   if (conflicts && conflicts.length > 0) {
     return NextResponse.json(
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
       daily_rate,
       subtotal: daily_rate * total_days,
       insurance_fee: insurance_tier === "basic" ? 15 * total_days : insurance_tier === "standard" ? 29 * total_days : 49 * total_days,
-      delivery_fee: delivery_requested ? 50 : 0,
+      delivery_fee: delivery_requested ? 30000 : 0,
       platform_fee: (daily_rate * total_days) * 0.05,
       tax_amount: (daily_rate * total_days) * 0.08,
       total_amount,

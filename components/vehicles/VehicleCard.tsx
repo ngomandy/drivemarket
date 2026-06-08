@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Heart, MapPin, Gauge, Calendar, Fuel, Star, BadgeCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Heart, MapPin, Gauge, Fuel, BadgeCheck, Calendar } from "lucide-react";
 import { cn, formatPrice, formatMileage, getVehicleTitle } from "@/lib/utils/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { useAuthStore } from "@/store/authStore";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import type { Vehicle } from "@/types";
+import { useLocale } from "@/lib/i18n/context";
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -24,9 +26,12 @@ const TIER_BADGE: Record<string, { label: string; className: string }> = {
 };
 
 export function VehicleCard({ vehicle, variant = "grid" }: VehicleCardProps) {
+  const router = useRouter();
   const { isFavorite, addFavorite, removeFavorite } = useFavoritesStore();
   const { user } = useAuthStore();
+  const { t } = useLocale();
   const favorited = isFavorite(vehicle.id);
+  const isRentable = vehicle.listing_type === "rent" || vehicle.listing_type === "both";
 
   const primaryImage =
     vehicle.images?.find((i) => i.is_primary)?.url ||
@@ -42,7 +47,7 @@ export function VehicleCard({ vehicle, variant = "grid" }: VehicleCardProps) {
     e.stopPropagation();
 
     if (!user) {
-      toast.error("Sign in to save favorites");
+      toast.error(t.vehicleCard.signInToSave);
       return;
     }
 
@@ -60,6 +65,12 @@ export function VehicleCard({ vehicle, variant = "grid" }: VehicleCardProps) {
         .insert({ user_id: user.id, vehicle_id: vehicle.id });
       toast.success("Saved to favorites");
     }
+  };
+
+  const handleRentShortcut = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    router.push(`/rent/${vehicle.id}`);
   };
 
   if (variant === "list") {
@@ -134,7 +145,7 @@ export function VehicleCard({ vehicle, variant = "grid" }: VehicleCardProps) {
                   {formatPrice(vehicle.sale_price)}
                   {vehicle.price_negotiable && (
                     <span className="ml-1 text-xs font-normal text-muted-foreground">
-                      OBO
+                      {t.vehicleCard.obo}
                     </span>
                   )}
                 </div>
@@ -142,16 +153,16 @@ export function VehicleCard({ vehicle, variant = "grid" }: VehicleCardProps) {
               {vehicle.listing_type !== "sale" && vehicle.rent_daily && (
                 <div className={cn("font-semibold", vehicle.listing_type === "both" ? "text-sm text-muted-foreground" : "text-xl text-foreground")}>
                   {formatPrice(vehicle.rent_daily)}
-                  <span className="text-xs font-normal text-muted-foreground">/day</span>
+                  <span className="text-xs font-normal text-muted-foreground">{t.vehicleCard.perDay}</span>
                 </div>
               )}
             </div>
             <Badge variant="outline" className="text-xs shrink-0">
               {vehicle.condition === "new"
-                ? "New"
+                ? t.vehicleCard.conditionNew
                 : vehicle.condition === "certified_pre_owned"
-                ? "CPO"
-                : "Used"}
+                ? t.vehicleCard.conditionCpo
+                : t.vehicleCard.conditionUsed}
             </Badge>
           </div>
 
@@ -188,10 +199,22 @@ export function VehicleCard({ vehicle, variant = "grid" }: VehicleCardProps) {
             {vehicle.seller?.is_verified && (
               <div className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400">
                 <BadgeCheck className="h-3.5 w-3.5" />
-                Verified
+                {t.vehicleCard.verified}
               </div>
             )}
           </div>
+
+          {/* Rent shortcut */}
+          {isRentable && (
+            <button
+              onClick={handleRentShortcut}
+              className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              style={{ backgroundColor: "#f97316" }}
+            >
+              <Calendar className="h-3.5 w-3.5" />
+              {t.vehicleSidebar.rentNow}
+            </button>
+          )}
         </div>
       </article>
     </Link>

@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { format, addDays, differenceInDays, isBefore, isAfter } from "date-fns";
-import { CalendarIcon, Truck, Car, Shield } from "lucide-react";
+import { CalendarIcon, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { formatPrice, calculateRentalTotal, INSURANCE_OPTIONS } from "@/lib/utils/formatters";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils/formatters";
+import { useLocale } from "@/lib/i18n/context";
 import type { Vehicle } from "@/types";
 
 interface BookingFormProps {
@@ -26,6 +27,7 @@ interface BookingFormProps {
 
 export function BookingForm({ vehicle }: BookingFormProps) {
   const router = useRouter();
+  const { t } = useLocale();
   const today = new Date();
   const [pickupDate, setPickupDate] = useState<Date>(addDays(today, 1));
   const [returnDate, setReturnDate] = useState<Date>(addDays(today, 4));
@@ -56,11 +58,11 @@ export function BookingForm({ vehicle }: BookingFormProps) {
 
   const handleBook = async () => {
     if (days < (vehicle.min_rental_days ?? 1)) {
-      toast.error(`Minimum rental is ${vehicle.min_rental_days} days`);
+      toast.error(`${t.bookingForm.minRentalError} ${vehicle.min_rental_days} ${t.bookingForm.days}`);
       return;
     }
     if (days > (vehicle.max_rental_days ?? 30)) {
-      toast.error(`Maximum rental is ${vehicle.max_rental_days} days`);
+      toast.error(`${t.bookingForm.maxRentalError} ${vehicle.max_rental_days} ${t.bookingForm.days}`);
       return;
     }
 
@@ -87,7 +89,7 @@ export function BookingForm({ vehicle }: BookingFormProps) {
       const { checkoutUrl } = await res.json();
       if (checkoutUrl) window.location.href = checkoutUrl;
     } catch {
-      toast.error("Failed to create booking. Please try again.");
+      toast.error(t.bookingForm.bookingFailed);
     } finally {
       setSubmitting(false);
     }
@@ -97,10 +99,10 @@ export function BookingForm({ vehicle }: BookingFormProps) {
     <div className="space-y-6">
       {/* Dates */}
       <div className="bg-card rounded-xl border p-5">
-        <h2 className="font-semibold mb-4">Select Dates</h2>
+        <h2 className="font-semibold mb-4">{t.bookingForm.selectDates}</h2>
         <div className="grid grid-cols-2 gap-3">
           <DatePicker
-            label="Pick-up Date"
+            label={t.bookingForm.pickupDate}
             date={pickupDate}
             onSelect={(d) => {
               if (!d) return;
@@ -110,22 +112,22 @@ export function BookingForm({ vehicle }: BookingFormProps) {
             minDate={addDays(today, 0)}
           />
           <DatePicker
-            label="Return Date"
+            label={t.bookingForm.returnDate}
             date={returnDate}
             onSelect={(d) => d && setReturnDate(d)}
             minDate={addDays(pickupDate, vehicle.min_rental_days ?? 1)}
           />
         </div>
         <div className="mt-3 text-center text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{days} days</span> ·{" "}
+          <span className="font-semibold text-foreground">{days} {t.bookingForm.days}</span> ·{" "}
           {format(pickupDate, "MMM d")} – {format(returnDate, "MMM d, yyyy")}
         </div>
       </div>
 
       {/* Insurance */}
       <div className="bg-card rounded-xl border p-5">
-        <h2 className="font-semibold mb-1">Insurance Coverage</h2>
-        <p className="text-sm text-muted-foreground mb-4">Choose protection that fits your needs</p>
+        <h2 className="font-semibold mb-1">{t.bookingForm.insuranceCoverage}</h2>
+        <p className="text-sm text-muted-foreground mb-4">{t.bookingForm.insuranceHint}</p>
         <div className="space-y-2.5">
           {INSURANCE_OPTIONS.map((option) => (
             <label
@@ -171,19 +173,19 @@ export function BookingForm({ vehicle }: BookingFormProps) {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-semibold flex items-center gap-2">
-              <Truck className="h-4 w-4" /> Vehicle Delivery
+              <Truck className="h-4 w-4" /> {t.bookingForm.vehicleDelivery}
             </h2>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Have the car delivered to your location (+30,000 XAF)
+              {t.bookingForm.deliveryDesc}
             </p>
           </div>
           <Switch checked={delivery} onCheckedChange={setDelivery} />
         </div>
         {delivery && (
           <div className="mt-3">
-            <Label className="text-sm">Delivery Address</Label>
+            <Label className="text-sm">{t.bookingForm.deliveryAddress}</Label>
             <Textarea
-              placeholder="Enter your delivery address..."
+              placeholder={t.bookingForm.deliveryPlaceholder}
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
               className="mt-1.5 resize-none"
@@ -195,9 +197,9 @@ export function BookingForm({ vehicle }: BookingFormProps) {
 
       {/* Notes */}
       <div className="bg-card rounded-xl border p-5">
-        <h2 className="font-semibold mb-2">Additional Notes</h2>
+        <h2 className="font-semibold mb-2">{t.bookingForm.additionalNotes}</h2>
         <Textarea
-          placeholder="Any special requests or questions for the seller..."
+          placeholder={t.bookingForm.notesPlaceholder}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           className="resize-none"
@@ -207,30 +209,30 @@ export function BookingForm({ vehicle }: BookingFormProps) {
 
       {/* Pricing Breakdown */}
       <div className="bg-card rounded-xl border p-5">
-        <h2 className="font-semibold mb-4">Price Breakdown</h2>
+        <h2 className="font-semibold mb-4">{t.bookingForm.priceBreakdown}</h2>
         <div className="space-y-2 text-sm">
           <PriceRow
-            label={`${formatPrice(vehicle.rent_daily!)}/day × ${days} days`}
+            label={`${formatPrice(vehicle.rent_daily!)}${t.bookingForm.perDayCross} ${days} ${t.bookingForm.days}`}
             value={pricing.subtotal}
           />
           {insuranceFee > 0 && (
             <PriceRow
-              label={`${selectedInsurance?.name} insurance`}
+              label={`${selectedInsurance?.name} ${t.bookingForm.insurance}`}
               value={insuranceFee}
             />
           )}
-          {deliveryFee > 0 && <PriceRow label="Delivery fee" value={deliveryFee} />}
+          {deliveryFee > 0 && <PriceRow label={t.bookingForm.deliveryFeeLabel} value={deliveryFee} />}
           {vehicle.deposit_amount && (
             <PriceRow
-              label="Security deposit (refundable)"
+              label={t.bookingForm.securityDeposit}
               value={vehicle.deposit_amount}
             />
           )}
-          <PriceRow label="Platform fee (5%)" value={pricing.platformFee} />
-          <PriceRow label="Taxes & fees" value={pricing.tax} />
+          <PriceRow label={t.bookingForm.platformFee} value={pricing.platformFee} />
+          <PriceRow label={t.bookingForm.taxFees} value={pricing.tax} />
           <Separator />
           <div className="flex justify-between font-bold text-base">
-            <span>Total Due Now</span>
+            <span>{t.bookingForm.total}</span>
             <span>{formatPrice(pricing.total)}</span>
           </div>
         </div>
@@ -242,10 +244,10 @@ export function BookingForm({ vehicle }: BookingFormProps) {
         size="lg"
         className="w-full text-base font-semibold h-13"
       >
-        {submitting ? "Processing..." : `Reserve for ${formatPrice(pricing.total)}`}
+        {submitting ? t.bookingForm.processing : `${t.bookingForm.reserveFor} ${formatPrice(pricing.total)}`}
       </Button>
       <p className="text-xs text-center text-muted-foreground">
-        Free cancellation up to 48 hours before pickup · Secure payment via Stripe
+        {t.bookingForm.freeCancellation}
       </p>
     </div>
   );
