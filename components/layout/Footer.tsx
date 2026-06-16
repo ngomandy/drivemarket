@@ -1,37 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Twitter, Instagram, Facebook, Youtube } from "lucide-react";
-
-const FOOTER_LINKS = {
-  "Buy & Rent": [
-    { href: "/vehicles?listing_type=sale", label: "Browse Cars for Sale" },
-    { href: "/vehicles?listing_type=rent", label: "Rent a Car" },
-    { href: "/vehicles?body_type=electric", label: "Electric Vehicles" },
-    { href: "/vehicles?body_type=suv", label: "SUVs" },
-    { href: "/vehicles?body_type=truck", label: "Trucks" },
-    { href: "/vehicles?condition=new", label: "New Cars" },
-  ],
-  Sell: [
-    { href: "/sell", label: "Sell Your Car" },
-    { href: "/sell/new", label: "Post a Listing" },
-    { href: "/dashboard/seller", label: "Seller Dashboard" },
-    { href: "/sell#advertising", label: "Advertising Plans" },
-    { href: "/sell#dealer", label: "Dealer Solutions" },
-  ],
-  Company: [
-    { href: "/about", label: "About DriveMarket" },
-    { href: "/careers", label: "Careers" },
-    { href: "/press", label: "Press" },
-    { href: "/blog", label: "Blog" },
-    { href: "/contact", label: "Contact Us" },
-  ],
-  Support: [
-    { href: "/help", label: "Help Center" },
-    { href: "/safety", label: "Safety Tips" },
-    { href: "/trust", label: "Trust & Verification" },
-    { href: "/privacy", label: "Privacy Policy" },
-    { href: "/terms", label: "Terms of Service" },
-  ],
-};
+import { useLocale } from "@/lib/i18n/context";
 
 const SOCIAL_LINKS = [
   { href: "#", Icon: Twitter, label: "Twitter" },
@@ -41,6 +12,41 @@ const SOCIAL_LINKS = [
 ];
 
 export function Footer() {
+  const { t } = useLocale();
+  const ft = t.footer;
+
+  const FOOTER_LINKS = {
+    [ft.buyRentHeading]: [
+      { href: "/vehicles?listing_type=sale", label: ft.browseCars },
+      { href: "/vehicles?listing_type=rent", label: ft.rentACar },
+      { href: "/vehicles?body_type=electric", label: ft.electricVehicles },
+      { href: "/vehicles?body_type=suv", label: ft.suvs },
+      { href: "/vehicles?body_type=truck", label: ft.trucks },
+      { href: "/vehicles?condition=new", label: ft.newCars },
+    ],
+    [ft.sellHeading]: [
+      { href: "/sell", label: ft.sellYourCar },
+      { href: "/sell/new", label: ft.postListing },
+      { href: "/dashboard/seller", label: ft.sellerDashboard },
+      { href: "/sell#advertising", label: ft.advertisingPlans },
+      { href: "/sell#dealer", label: ft.dealerSolutions },
+    ],
+    [ft.companyHeading]: [
+      { href: "/about", label: ft.about },
+      { href: "/careers", label: ft.careers },
+      { href: "/press", label: ft.press },
+      { href: "/blog", label: ft.blog },
+      { href: "/contact", label: ft.contact },
+    ],
+    [ft.supportHeading]: [
+      { href: "/help", label: ft.helpCenter },
+      { href: "/safety", label: ft.safetyTips },
+      { href: "/trust", label: ft.trust },
+      { href: "/privacy", label: ft.privacy },
+      { href: "/terms", label: ft.terms },
+    ],
+  };
+
   return (
     <footer className="border-t bg-muted/30">
       <div className="container-page py-12 lg:py-16">
@@ -59,8 +65,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
-              The premium marketplace for buying, selling, and renting vehicles.
-              Trusted by millions of car buyers and sellers.
+              {ft.tagline}
             </p>
             <div className="flex gap-3 mt-4">
               {SOCIAL_LINKS.map(({ href, Icon, label }) => (
@@ -98,18 +103,17 @@ export function Footer() {
 
         <div className="mt-10 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
           <p>
-            &copy; {new Date().getFullYear()} DriveMarket, Inc. All rights
-            reserved.
+            &copy; {new Date().getFullYear()} DriveMarket, Inc. {ft.allRightsReserved}
           </p>
           <div className="flex gap-4">
             <Link href="/privacy" className="hover:text-foreground transition-colors">
-              Privacy
+              {ft.privacyShort}
             </Link>
             <Link href="/terms" className="hover:text-foreground transition-colors">
-              Terms
+              {ft.termsShort}
             </Link>
             <Link href="/sitemap.xml" className="hover:text-foreground transition-colors">
-              Sitemap
+              {ft.sitemap}
             </Link>
           </div>
         </div>

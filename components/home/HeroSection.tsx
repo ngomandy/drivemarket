@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { Search, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,27 +46,39 @@ export function HeroSection() {
   const availableModels = make ? POPULAR_MODELS[make] ?? [] : [];
 
   return (
-    <section className="bg-white dark:bg-card border-b">
-      <div className="container-page py-12 lg:py-16">
+    <section className="relative overflow-hidden border-b min-h-[520px] lg:min-h-[600px]">
+      {/* Background photo */}
+      <Image
+        src="/hero-bg.jpg"
+        alt="DriveMarket hero"
+        fill
+        priority
+        className="object-cover object-center"
+        sizes="100vw"
+      />
+      {/* Dark gradient overlay for readability */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/70" />
+
+      <div className="relative z-10 container-page py-12 lg:py-16">
 
         {/* Headline */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 mb-5 text-sm font-medium text-primary">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-4 py-1.5 mb-5 text-sm font-medium text-white border border-white/20">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
             12,847 {t.hero.badge}
           </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-4 text-foreground leading-tight">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-4 text-white leading-tight drop-shadow-lg">
             {t.hero.titleLine1}{" "}
-            <span style={{ color: "#0534FF" }}>{t.hero.titleLine2}</span>
+            <span className="text-blue-300">{t.hero.titleLine2}</span>
           </h1>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
+          <p className="text-lg text-white/80 max-w-xl mx-auto leading-relaxed drop-shadow">
             {t.hero.subtitle}
           </p>
         </div>
 
         {/* Search box */}
         <div className="max-w-3xl mx-auto">
-          <div className="rounded-2xl border-2 shadow-xl overflow-hidden" style={{ borderColor: "#0534FF33" }}>
+          <div className="rounded-2xl border border-white/20 shadow-2xl overflow-hidden backdrop-blur-sm">
             {/* Mode tabs */}
             <div className="flex">
               <button
@@ -74,7 +87,7 @@ export function HeroSection() {
                   "flex-1 py-3.5 text-sm font-semibold transition-colors",
                   mode === "buy"
                     ? "text-white"
-                    : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted"
+                    : "bg-white/10 text-white/70 hover:text-white hover:bg-white/20"
                 )}
                 style={mode === "buy" ? { backgroundColor: "#0534FF" } : {}}
               >
@@ -86,7 +99,7 @@ export function HeroSection() {
                   "flex-1 py-3.5 text-sm font-semibold transition-colors",
                   mode === "rent"
                     ? "text-white"
-                    : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted"
+                    : "bg-white/10 text-white/70 hover:text-white hover:bg-white/20"
                 )}
                 style={mode === "rent" ? { backgroundColor: "#0534FF" } : {}}
               >
@@ -150,7 +163,7 @@ export function HeroSection() {
 
         {/* Popular links */}
         <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 justify-center">
-          <span className="text-muted-foreground text-sm">{t.hero.popular}</span>
+          <span className="text-white/60 text-sm">{t.hero.popular}</span>
           {["Tesla Model Y", "Toyota RAV4", "Ford F-150", "BMW X5"].map((label) => (
             <button
               key={label}
@@ -160,8 +173,7 @@ export function HeroSection() {
                   `/vehicles?listing_type=${mode === "buy" ? "sale" : "rent"}&make=${m}&model=${label.replace(m + " ", "")}`
                 );
               }}
-              className="text-sm font-medium hover:underline underline-offset-2 transition-colors"
-              style={{ color: "#0534FF" }}
+              className="text-sm font-medium text-blue-300 hover:text-white hover:underline underline-offset-2 transition-colors"
             >
               {label}
             </button>
@@ -172,10 +184,10 @@ export function HeroSection() {
         <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-lg mx-auto">
           {t.hero.stats.map(({ value, label }) => (
             <div key={label} className="text-center">
-              <div className="text-2xl sm:text-3xl font-bold" style={{ color: "#0534FF" }}>
+              <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow">
                 {value}
               </div>
-              <div className="text-xs sm:text-sm text-muted-foreground mt-1">
+              <div className="text-xs sm:text-sm text-white/65 mt-1">
                 {label}
               </div>
             </div>

@@ -144,7 +144,7 @@ export default function MessagesPage() {
                 const other = getOtherParty(convo);
                 const vehicleLabel = convo.vehicle
                   ? `${convo.vehicle.year} ${convo.vehicle.make} ${convo.vehicle.model}`
-                  : "Vehicle";
+                  : t.messages.vehicle;
                 return (
                   <button
                     key={convo.id}
@@ -192,7 +192,7 @@ export default function MessagesPage() {
                 )}
                 <div>
                   <p className="font-semibold text-sm">
-                    {selected.vehicle ? `${selected.vehicle.year} ${selected.vehicle.make} ${selected.vehicle.model}` : "Vehicle"}
+                    {selected.vehicle ? `${selected.vehicle.year} ${selected.vehicle.make} ${selected.vehicle.model}` : t.messages.vehicle}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {getOtherParty(selected)?.full_name ?? "Unknown"}
@@ -203,7 +203,7 @@ export default function MessagesPage() {
                     href={`/vehicles/${selected.vehicle.slug}`}
                     className="ml-auto text-xs text-primary hover:underline"
                   >
-                    View listing
+                    {t.messages.viewListing}
                   </Link>
                 )}
               </div>
@@ -212,7 +212,7 @@ export default function MessagesPage() {
               <div className="flex-1 overflow-y-auto p-4 space-y-3">
                 {messages.length === 0 ? (
                   <p className="text-center text-sm text-muted-foreground py-8">
-                    No messages yet. Start the conversation!
+                    {t.messages.noMessagesYet}
                   </p>
                 ) : (
                   messages.map((msg) => {

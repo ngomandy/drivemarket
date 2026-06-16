@@ -5,6 +5,7 @@ import { FeaturedListings } from "@/components/home/FeaturedListings";
 import { TrustSignals } from "@/components/home/TrustSignals";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { SellerCTA } from "@/components/home/SellerCTA";
+import { AdBanner } from "@/components/home/AdBanner";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -69,14 +70,35 @@ export default async function HomePage() {
   return (
     <>
       <HeroSection />
+
+      {/* Leaderboard ad — below hero */}
+      <div className="container-page pt-4">
+        <AdBanner variant="leaderboard" />
+      </div>
+
       <CategoryGrid />
       <FeaturedListings
         featured={featured}
         forSale={forSale}
         forRent={forRent}
       />
+
+      {/* Billboard ad — between listings and how-it-works */}
+      <div className="container-page py-2">
+        <AdBanner variant="billboard" />
+      </div>
+
       <HowItWorks />
       <TrustSignals />
+
+      {/* Rectangle ad pair — before seller CTA */}
+      <div className="container-page pb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <AdBanner variant="rectangle" />
+          <AdBanner variant="rectangle" />
+        </div>
+      </div>
+
       <SellerCTA />
     </>
   );

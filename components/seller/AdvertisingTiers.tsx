@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils/formatters";
 import { AD_PLANS } from "@/types";
 import type { AdTier } from "@/types";
+import { useLocale } from "@/lib/i18n/context";
 
 interface AdvertisingTiersProps {
   selected: AdTier;
@@ -42,13 +43,20 @@ const COLORS = {
 };
 
 export function AdvertisingTiers({ selected, onSelect }: AdvertisingTiersProps) {
+  const { t } = useLocale();
+  const at = t.advertisingTiers;
+
+  const TRANSLATED_FEATURES: Record<AdTier, string[]> = {
+    basic: at.basicFeatures,
+    featured: at.featuredFeatures,
+    premium: at.premiumFeatures,
+  };
+
   return (
     <div>
       <div className="mb-4">
-        <h2 className="text-xl font-bold">Boost Your Listing</h2>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Reach more buyers and sell faster with premium placement.
-        </p>
+        <h2 className="text-xl font-bold">{at.title}</h2>
+        <p className="text-muted-foreground mt-1 text-sm">{at.subtitle}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -56,6 +64,7 @@ export function AdvertisingTiers({ selected, onSelect }: AdvertisingTiersProps) 
           const Icon = ICONS[plan.tier];
           const colors = COLORS[plan.tier];
           const isSelected = selected === plan.tier;
+          const features = TRANSLATED_FEATURES[plan.tier];
 
           return (
             <button
@@ -69,7 +78,7 @@ export function AdvertisingTiers({ selected, onSelect }: AdvertisingTiersProps) 
             >
               {plan.tier === "featured" && (
                 <div className="absolute -top-2.5 left-1/2 -translate-x-1/2">
-                  <Badge className="bg-blue-500 text-white text-xs">Popular</Badge>
+                  <Badge className="bg-blue-500 text-white text-xs">{at.popular}</Badge>
                 </div>
               )}
 
@@ -80,17 +89,17 @@ export function AdvertisingTiers({ selected, onSelect }: AdvertisingTiersProps) 
               <div className="mb-1">
                 <h3 className="font-bold text-lg">{plan.name}</h3>
                 {plan.price === 0 ? (
-                  <p className="text-2xl font-bold">Free</p>
+                  <p className="text-2xl font-bold">{at.free}</p>
                 ) : (
                   <p className="text-2xl font-bold">
                     {plan.price.toLocaleString("fr-CM")} XAF
-                    <span className="text-sm font-normal text-muted-foreground">/30 days</span>
+                    <span className="text-sm font-normal text-muted-foreground">{at.perDays}</span>
                   </p>
                 )}
               </div>
 
               <ul className="space-y-2 mt-3 flex-1">
-                {plan.features.map((feature) => (
+                {features.map((feature) => (
                   <li key={feature} className="flex items-center gap-2 text-sm">
                     <Check className={`h-4 w-4 shrink-0 ${colors.check}`} />
                     {feature}
@@ -100,7 +109,7 @@ export function AdvertisingTiers({ selected, onSelect }: AdvertisingTiersProps) 
 
               {isSelected && (
                 <div className="mt-4 pt-3 border-t text-center text-sm font-semibold text-primary">
-                  ✓ Selected
+                  {at.selected}
                 </div>
               )}
             </button>
@@ -108,9 +117,7 @@ export function AdvertisingTiers({ selected, onSelect }: AdvertisingTiersProps) 
         })}
       </div>
 
-      <p className="text-xs text-muted-foreground text-center mt-4">
-        Paid listings are charged via Stripe after submission · Cancel anytime · No subscription
-      </p>
+      <p className="text-xs text-muted-foreground text-center mt-4">{at.disclaimer}</p>
     </div>
   );
 }

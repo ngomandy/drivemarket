@@ -3,45 +3,40 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Car, LayoutDashboard, Heart, MessageSquare, User, Settings,
-  BarChart3, Plus, ShieldCheck, Users, List, Home, LogOut
+  Car, LayoutDashboard, Heart, User, Settings,
+  BarChart3, Plus, Users, List, Home, LogOut
 } from "lucide-react";
 import { cn } from "@/lib/utils/formatters";
 import { useAuthStore } from "@/store/authStore";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-
-const BUYER_NAV = [
-  { href: "/dashboard/buyer", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/favorites", label: "Saved Vehicles", icon: Heart },
-  { href: "/dashboard/buyer/bookings", label: "My Rentals", icon: Car },
-  { href: "/profile", label: "Profile", icon: User },
-];
-
-const SELLER_NAV = [
-  { href: "/dashboard/seller", label: "Overview", icon: BarChart3 },
-  { href: "/dashboard/seller/listings", label: "My Listings", icon: List },
-  { href: "/sell/new", label: "New Listing", icon: Plus },
-  { href: "/dashboard/seller/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/profile", label: "Profile", icon: Settings },
-];
-
-const ADMIN_NAV = [
-  { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/admin/listings", label: "Listings", icon: Car },
-  { href: "/dashboard/admin/users", label: "Users", icon: Users },
-];
+import { useLocale } from "@/lib/i18n/context";
 
 export function DashboardNav() {
   const pathname = usePathname();
   const { profile, reset } = useAuthStore();
+  const { t } = useLocale();
+  const dn = t.dashboardNav;
 
-  const navItems =
-    profile?.role === "admin"
-      ? ADMIN_NAV
-      : profile?.role === "seller" || profile?.role === "dealer"
-      ? [...BUYER_NAV, ...SELLER_NAV]
-      : BUYER_NAV;
+  const BUYER_NAV = [
+    { href: "/dashboard/buyer", label: dn.dashboard, icon: LayoutDashboard },
+    { href: "/favorites", label: dn.savedVehicles, icon: Heart },
+    { href: "/dashboard/buyer/bookings", label: dn.myRentals, icon: Car },
+    { href: "/profile", label: dn.profile, icon: User },
+  ];
+
+  const SELLER_NAV = [
+    { href: "/dashboard/seller", label: dn.overview, icon: BarChart3 },
+    { href: "/dashboard/seller/listings", label: dn.myListings, icon: List },
+    { href: "/sell/new", label: dn.newListing, icon: Plus },
+    { href: "/dashboard/seller/analytics", label: dn.analytics, icon: BarChart3 },
+    { href: "/profile", label: dn.profile, icon: Settings },
+  ];
+
+  const ADMIN_NAV = [
+    { href: "/dashboard/admin", label: dn.overview, icon: LayoutDashboard },
+    { href: "/dashboard/admin/listings", label: dn.listings, icon: Car },
+    { href: "/dashboard/admin/users", label: dn.users, icon: Users },
+  ];
 
   const handleSignOut = async () => {
     const supabase = createClient();
@@ -63,10 +58,10 @@ export function DashboardNav() {
 
       <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
         <Link href="/" className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:bg-accent transition-colors">
-          <Home className="h-4 w-4" /> Home
+          <Home className="h-4 w-4" /> {dn.home}
         </Link>
         <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Buyer
+          {dn.buyer}
         </p>
         {BUYER_NAV.map(({ href, label, icon: Icon }) => (
           <Link
@@ -87,7 +82,7 @@ export function DashboardNav() {
         {(profile?.role === "seller" || profile?.role === "dealer") && (
           <>
             <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Seller
+              {dn.seller}
             </p>
             {SELLER_NAV.map(({ href, label, icon: Icon }) => (
               <Link
@@ -110,7 +105,7 @@ export function DashboardNav() {
         {profile?.role === "admin" && (
           <>
             <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Admin
+              {dn.admin}
             </p>
             {ADMIN_NAV.map(({ href, label, icon: Icon }) => (
               <Link key={href} href={href} className={cn("flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors", pathname === href ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:bg-accent")}>
@@ -127,7 +122,7 @@ export function DashboardNav() {
           className="flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
         >
           <LogOut className="h-4 w-4" />
-          Sign Out
+          {dn.signOut}
         </button>
       </div>
     </aside>

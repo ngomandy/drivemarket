@@ -2,10 +2,11 @@
 
 import { useState, useCallback } from "react";
 import Image from "next/image";
-import { Upload, X, GripVertical, Image as ImageIcon } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/formatters";
+import { useLocale } from "@/lib/i18n/context";
 
 interface ImageUploaderProps {
   images: string[];
@@ -16,6 +17,8 @@ interface ImageUploaderProps {
 export function ImageUploader({ images, onChange, maxImages = 20 }: ImageUploaderProps) {
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const { t } = useLocale();
+  const iu = t.imageUploader;
 
   const uploadFile = async (file: File): Promise<string | null> => {
     const supabase = createClient();
@@ -47,7 +50,7 @@ export function ImageUploader({ images, onChange, maxImages = 20 }: ImageUploade
 
       const remaining = maxImages - images.length;
       if (remaining <= 0) {
-        toast.error(`Maximum ${maxImages} photos allowed`);
+        toast.error(iu.maxPhotosError);
         return;
       }
 
@@ -56,7 +59,7 @@ export function ImageUploader({ images, onChange, maxImages = 20 }: ImageUploade
         .filter((f) => f.type.startsWith("image/"));
 
       if (validFiles.length === 0) {
-        toast.error("Please select image files only");
+        toast.error(iu.imageFilesOnly);
         return;
       }
 
@@ -70,7 +73,7 @@ export function ImageUploader({ images, onChange, maxImages = 20 }: ImageUploade
       setUploading(false);
       if (urls.length > 0) toast.success(`${urls.length} photo${urls.length > 1 ? "s" : ""} uploaded`);
     },
-    [images, maxImages, onChange]
+    [images, maxImages, onChange, iu]
   );
 
   const removeImage = (index: number) => {
@@ -109,15 +112,15 @@ export function ImageUploader({ images, onChange, maxImages = 20 }: ImageUploade
         {uploading ? (
           <>
             <div className="h-10 w-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-            <p className="text-sm text-muted-foreground">Uploading photos...</p>
+            <p className="text-sm text-muted-foreground">{iu.uploading}</p>
           </>
         ) : (
           <>
             <Upload className="h-10 w-10 text-muted-foreground" />
             <div className="text-center">
-              <p className="font-medium text-sm">Drop photos here or click to upload</p>
+              <p className="font-medium text-sm">{iu.dropTitle}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                JPG, PNG, WebP · Max {maxImages} photos · {images.length}/{maxImages} uploaded
+                {iu.dropFormats} · {iu.max} {maxImages} {iu.photosLabel} · {images.length}/{maxImages} {iu.uploaded}
               </p>
             </div>
           </>
@@ -138,7 +141,7 @@ export function ImageUploader({ images, onChange, maxImages = 20 }: ImageUploade
               />
               {i === 0 && (
                 <div className="absolute top-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white font-medium">
-                  Cover
+                  {iu.cover}
                 </div>
               )}
               <button
@@ -154,9 +157,9 @@ export function ImageUploader({ images, onChange, maxImages = 20 }: ImageUploade
                   type="button"
                   onClick={() => moveImage(i, i - 1)}
                   className="absolute bottom-1 left-1 h-6 px-1.5 rounded bg-black/70 text-white text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Move left (cover)"
+                  title={iu.makeCover}
                 >
-                  ← Cover
+                  {iu.makeCover}
                 </button>
               )}
             </div>

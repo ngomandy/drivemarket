@@ -5,7 +5,6 @@ import { useSearchStore } from "@/store/searchStore";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import { Separator } from "@/components/ui/separator";
 import {
   Accordion,
@@ -17,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { X, SlidersHorizontal } from "lucide-react";
 import { formatPrice } from "@/lib/utils/formatters";
+import { useLocale } from "@/lib/i18n/context";
 import {
   BODY_TYPES,
   FUEL_TYPES,
@@ -30,6 +30,8 @@ const YEARS = Array.from({ length: 30 }, (_, i) => CURRENT_YEAR - i);
 
 export function VehicleFilters({ className }: { className?: string }) {
   const { filters, setFilters, resetFilters } = useSearchStore();
+  const { t } = useLocale();
+  const f = t.filters;
 
   const activeFilterCount = [
     filters.make?.length,
@@ -58,7 +60,7 @@ export function VehicleFilters({ className }: { className?: string }) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4" />
-          <h2 className="font-semibold">Filters</h2>
+          <h2 className="font-semibold">{f.title}</h2>
           {activeFilterCount > 0 && (
             <Badge variant="secondary" className="h-5 px-1.5 text-xs">
               {activeFilterCount}
@@ -68,7 +70,7 @@ export function VehicleFilters({ className }: { className?: string }) {
         {activeFilterCount > 0 && (
           <Button variant="ghost" size="sm" onClick={resetFilters} className="text-xs h-7">
             <X className="h-3.5 w-3.5 mr-1" />
-            Clear all
+            {f.clearAll}
           </Button>
         )}
       </div>
@@ -80,7 +82,7 @@ export function VehicleFilters({ className }: { className?: string }) {
       >
         {/* Listing Type */}
         <AccordionItem value="type" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm py-3">Listing Type</AccordionTrigger>
+          <AccordionTrigger className="text-sm py-3">{f.listingType}</AccordionTrigger>
           <AccordionContent className="pb-3 space-y-2">
             {(["all", "sale", "rent"] as const).map((type) => (
               <label key={type} className="flex items-center gap-2 cursor-pointer">
@@ -91,8 +93,8 @@ export function VehicleFilters({ className }: { className?: string }) {
                   onChange={() => setFilters({ listing_type: type })}
                   className="accent-primary"
                 />
-                <span className="text-sm capitalize">
-                  {type === "all" ? "All Types" : type === "sale" ? "For Sale" : "For Rent"}
+                <span className="text-sm">
+                  {type === "all" ? f.allTypes : type === "sale" ? f.forSale : f.forRent}
                 </span>
               </label>
             ))}
@@ -102,18 +104,18 @@ export function VehicleFilters({ className }: { className?: string }) {
         {/* Price Range */}
         <AccordionItem value="price" className="border rounded-lg px-3">
           <AccordionTrigger className="text-sm py-3">
-            Price Range
+            {f.priceRange}
             {(filters.price_min || filters.price_max) && (
               <span className="ml-auto mr-2 text-xs text-primary font-normal">
                 {filters.price_min ? formatPrice(filters.price_min) : "$0"} –{" "}
-                {filters.price_max ? formatPrice(filters.price_max) : "Any"}
+                {filters.price_max ? formatPrice(filters.price_max) : f.any}
               </span>
             )}
           </AccordionTrigger>
           <AccordionContent className="pb-4">
             <div className="flex gap-2 mb-3">
               <div className="flex-1">
-                <Label className="text-xs text-muted-foreground mb-1 block">Min</Label>
+                <Label className="text-xs text-muted-foreground mb-1 block">{f.min}</Label>
                 <Input
                   type="number"
                   placeholder="$0"
@@ -123,10 +125,10 @@ export function VehicleFilters({ className }: { className?: string }) {
                 />
               </div>
               <div className="flex-1">
-                <Label className="text-xs text-muted-foreground mb-1 block">Max</Label>
+                <Label className="text-xs text-muted-foreground mb-1 block">{f.max}</Label>
                 <Input
                   type="number"
-                  placeholder="Any"
+                  placeholder={f.any}
                   value={filters.price_max ?? ""}
                   onChange={(e) => setFilters({ price_max: e.target.value ? Number(e.target.value) : undefined })}
                   className="h-8 text-sm"
@@ -140,7 +142,7 @@ export function VehicleFilters({ className }: { className?: string }) {
                   onClick={() => setFilters({ price_max: p })}
                   className="text-xs px-2 py-1 rounded-full border hover:bg-accent transition-colors"
                 >
-                  Under {formatPrice(p, true)}
+                  {f.under} {formatPrice(p, true)}
                 </button>
               ))}
             </div>
@@ -150,7 +152,7 @@ export function VehicleFilters({ className }: { className?: string }) {
         {/* Make */}
         <AccordionItem value="make" className="border rounded-lg px-3">
           <AccordionTrigger className="text-sm py-3">
-            Make
+            {f.make}
             {filters.make?.length ? (
               <Badge variant="secondary" className="ml-auto mr-2 h-5 px-1.5 text-xs">
                 {filters.make.length}
@@ -175,7 +177,7 @@ export function VehicleFilters({ className }: { className?: string }) {
         {/* Body Type */}
         <AccordionItem value="body" className="border rounded-lg px-3">
           <AccordionTrigger className="text-sm py-3">
-            Body Type
+            {f.bodyType}
             {filters.body_type?.length ? (
               <Badge variant="secondary" className="ml-auto mr-2 h-5 px-1.5 text-xs">
                 {filters.body_type.length}
@@ -197,30 +199,30 @@ export function VehicleFilters({ className }: { className?: string }) {
 
         {/* Year */}
         <AccordionItem value="year" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm py-3">Year</AccordionTrigger>
+          <AccordionTrigger className="text-sm py-3">{f.year}</AccordionTrigger>
           <AccordionContent className="pb-4">
             <div className="flex gap-2">
               <div className="flex-1">
-                <Label className="text-xs text-muted-foreground mb-1 block">From</Label>
+                <Label className="text-xs text-muted-foreground mb-1 block">{f.from}</Label>
                 <select
                   value={filters.year_min ?? ""}
                   onChange={(e) => setFilters({ year_min: e.target.value ? Number(e.target.value) : undefined })}
                   className="w-full h-8 text-sm rounded-md border bg-background px-2"
                 >
-                  <option value="">Any</option>
+                  <option value="">{f.any}</option>
                   {YEARS.map((y) => (
                     <option key={y} value={y}>{y}</option>
                   ))}
                 </select>
               </div>
               <div className="flex-1">
-                <Label className="text-xs text-muted-foreground mb-1 block">To</Label>
+                <Label className="text-xs text-muted-foreground mb-1 block">{f.to}</Label>
                 <select
                   value={filters.year_max ?? ""}
                   onChange={(e) => setFilters({ year_max: e.target.value ? Number(e.target.value) : undefined })}
                   className="w-full h-8 text-sm rounded-md border bg-background px-2"
                 >
-                  <option value="">Any</option>
+                  <option value="">{f.any}</option>
                   {YEARS.map((y) => (
                     <option key={y} value={y}>{y}</option>
                   ))}
@@ -232,7 +234,7 @@ export function VehicleFilters({ className }: { className?: string }) {
 
         {/* Mileage */}
         <AccordionItem value="mileage" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm py-3">Max Mileage</AccordionTrigger>
+          <AccordionTrigger className="text-sm py-3">{f.maxMileage}</AccordionTrigger>
           <AccordionContent className="pb-3 space-y-2">
             {[10000, 25000, 50000, 75000, 100000, 150000].map((m) => (
               <label key={m} className="flex items-center gap-2 cursor-pointer">
@@ -243,7 +245,7 @@ export function VehicleFilters({ className }: { className?: string }) {
                   onChange={() => setFilters({ mileage_max: m })}
                   className="accent-primary"
                 />
-                <span className="text-sm">Under {m.toLocaleString()} mi</span>
+                <span className="text-sm">{f.under} {m.toLocaleString()} {f.mi}</span>
               </label>
             ))}
             {filters.mileage_max && (
@@ -251,7 +253,7 @@ export function VehicleFilters({ className }: { className?: string }) {
                 onClick={() => setFilters({ mileage_max: undefined })}
                 className="text-xs text-primary hover:underline"
               >
-                Clear
+                {f.clear}
               </button>
             )}
           </AccordionContent>
@@ -259,7 +261,7 @@ export function VehicleFilters({ className }: { className?: string }) {
 
         {/* Fuel Type */}
         <AccordionItem value="fuel" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm py-3">Fuel Type</AccordionTrigger>
+          <AccordionTrigger className="text-sm py-3">{f.fuelType}</AccordionTrigger>
           <AccordionContent className="pb-3 space-y-2">
             {FUEL_TYPES.map(({ value, label }) => (
               <label key={value} className="flex items-center gap-2 cursor-pointer">
@@ -275,7 +277,7 @@ export function VehicleFilters({ className }: { className?: string }) {
 
         {/* Transmission */}
         <AccordionItem value="transmission" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm py-3">Transmission</AccordionTrigger>
+          <AccordionTrigger className="text-sm py-3">{f.transmission}</AccordionTrigger>
           <AccordionContent className="pb-3 space-y-2">
             {TRANSMISSIONS.map(({ value, label }) => (
               <label key={value} className="flex items-center gap-2 cursor-pointer">
@@ -291,7 +293,7 @@ export function VehicleFilters({ className }: { className?: string }) {
 
         {/* Condition */}
         <AccordionItem value="condition" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm py-3">Condition</AccordionTrigger>
+          <AccordionTrigger className="text-sm py-3">{f.condition}</AccordionTrigger>
           <AccordionContent className="pb-3 space-y-2">
             {CONDITIONS.map(({ value, label }) => (
               <label key={value} className="flex items-center gap-2 cursor-pointer">

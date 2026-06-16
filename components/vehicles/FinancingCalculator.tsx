@@ -4,12 +4,16 @@ import { useState, useMemo } from "react";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { formatPrice } from "@/lib/utils/formatters";
+import { useLocale } from "@/lib/i18n/context";
 
 interface FinancingCalculatorProps {
   vehiclePrice: number;
 }
 
 export function FinancingCalculator({ vehiclePrice }: FinancingCalculatorProps) {
+  const { t } = useLocale();
+  const fc = t.financingCalc;
+
   const [downPaymentPct, setDownPaymentPct] = useState(20);
   const [term, setTerm] = useState(60);
   const [apr, setApr] = useState(6.9);
@@ -31,18 +35,14 @@ export function FinancingCalculator({ vehiclePrice }: FinancingCalculatorProps) 
     const totalCost = monthly * term + downPayment;
     const totalInterest = totalCost - vehiclePrice;
 
-    return {
-      monthlyPayment: monthly,
-      totalCost,
-      totalInterest,
-    };
+    return { monthlyPayment: monthly, totalCost, totalInterest };
   }, [vehiclePrice, downPaymentPct, term, apr]);
 
   return (
     <div className="space-y-4">
       <div>
         <div className="flex justify-between mb-1.5">
-          <Label className="text-xs text-muted-foreground">Down Payment</Label>
+          <Label className="text-xs text-muted-foreground">{fc.downPayment}</Label>
           <span className="text-sm font-semibold">
             {downPaymentPct}% ({formatPrice((downPaymentPct / 100) * vehiclePrice)})
           </span>
@@ -58,8 +58,8 @@ export function FinancingCalculator({ vehiclePrice }: FinancingCalculatorProps) 
 
       <div>
         <div className="flex justify-between mb-1.5">
-          <Label className="text-xs text-muted-foreground">Loan Term</Label>
-          <span className="text-sm font-semibold">{term} months</span>
+          <Label className="text-xs text-muted-foreground">{fc.loanTerm}</Label>
+          <span className="text-sm font-semibold">{term} {fc.months}</span>
         </div>
         <div className="flex gap-1.5">
           {[24, 36, 48, 60, 72, 84].map((t) => (
@@ -72,7 +72,7 @@ export function FinancingCalculator({ vehiclePrice }: FinancingCalculatorProps) 
                   : "bg-muted hover:bg-muted/80"
               }`}
             >
-              {t}mo
+              {t}{fc.months.charAt(0)}
             </button>
           ))}
         </div>
@@ -80,7 +80,7 @@ export function FinancingCalculator({ vehiclePrice }: FinancingCalculatorProps) 
 
       <div>
         <div className="flex justify-between mb-1.5">
-          <Label className="text-xs text-muted-foreground">APR</Label>
+          <Label className="text-xs text-muted-foreground">{fc.apr}</Label>
           <span className="text-sm font-semibold">{apr.toFixed(1)}%</span>
         </div>
         <Slider
@@ -93,17 +93,15 @@ export function FinancingCalculator({ vehiclePrice }: FinancingCalculatorProps) 
       </div>
 
       <div className="rounded-lg bg-primary/5 border border-primary/20 p-4 text-center">
-        <div className="text-xs text-muted-foreground mb-1">Estimated Monthly Payment</div>
+        <div className="text-xs text-muted-foreground mb-1">{fc.monthlyPayment}</div>
         <div className="text-2xl font-bold text-primary">
-          {formatPrice(monthlyPayment)}<span className="text-sm font-normal text-muted-foreground">/mo</span>
+          {formatPrice(monthlyPayment)}<span className="text-sm font-normal text-muted-foreground">{fc.perMonth}</span>
         </div>
         <div className="text-xs text-muted-foreground mt-1">
-          Total: {formatPrice(totalCost)} · Interest: {formatPrice(totalInterest)}
+          {fc.total} {formatPrice(totalCost)} · {fc.interest} {formatPrice(totalInterest)}
         </div>
       </div>
-      <p className="text-[10px] text-muted-foreground text-center">
-        Estimate only. Actual rates depend on credit score and lender.
-      </p>
+      <p className="text-[10px] text-muted-foreground text-center">{fc.disclaimer}</p>
     </div>
   );
 }

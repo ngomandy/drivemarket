@@ -138,7 +138,7 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
           <Badge
             className={`mb-3 ${vehicle.ad_tier === "premium" ? "badge-premium" : "badge-featured"}`}
           >
-            {vehicle.ad_tier === "premium" ? "⭐ Premium Listing" : "✦ Featured Listing"}
+            {vehicle.ad_tier === "premium" ? t.vehicleSidebar.premiumBadge : t.vehicleSidebar.featuredBadge}
           </Badge>
         )}
 
@@ -149,9 +149,9 @@ export function VehicleSidebar({ vehicle }: VehicleSidebarProps) {
               <div className="text-3xl font-bold">{formatPrice(vehicle.sale_price)}</div>
               {vehicle.msrp && vehicle.msrp > vehicle.sale_price && (
                 <div className="text-sm text-muted-foreground">
-                  MSRP: <span className="line-through">{formatPrice(vehicle.msrp)}</span>
+                  {t.vehicleSidebar.msrp}: <span className="line-through">{formatPrice(vehicle.msrp)}</span>
                   <Badge variant="secondary" className="ml-2 text-green-700 bg-green-100">
-                    Save {formatPrice(vehicle.msrp - vehicle.sale_price)}
+                    {t.vehicleSidebar.saveAmount} {formatPrice(vehicle.msrp - vehicle.sale_price)}
                   </Badge>
                 </div>
               )}
