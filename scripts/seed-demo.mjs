@@ -237,7 +237,7 @@ const VEHICLES = [
     listing_type: 'both', status: 'active', ad_tier: 'basic',
     city: 'San Francisco', state: 'CA', zip_code: '94102',
     description: 'Award-winning EV6 with 310-mile range and 800V ultra-fast charging (10-80% in 18 min). Head-up display, augmented reality navigation, heated/ventilated seats.',
-    thumbnail_url: 'https://images.unsplash.com/photo-1647214960-03f534hb94b4?w=800&q=80',
+    thumbnail_url: 'https://images.unsplash.com/photo-1471444928139-48c5bf5173f8?w=800&q=80',
   },
   {
     title: '2022 RAM 1500 TRX',

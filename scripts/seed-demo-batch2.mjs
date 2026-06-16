@@ -39,7 +39,7 @@ const VEHICLES = [
     listing_type: 'sale', status: 'active', ad_tier: 'featured',
     city: 'San Jose', state: 'CA', zip_code: '95101',
     description: 'Lexus RX 350 F SPORT with panoramic roof, Mark Levinson premium audio, 14" touchscreen, and the iconic Lexus reliability. One of the best luxury SUVs money can buy.',
-    thumbnail_url: 'https://images.unsplash.com/photo-1621993202322-92df7c3cc3cd?w=800&q=80',
+    thumbnail_url: 'https://images.unsplash.com/photo-1563720223185-11003d516935?w=800&q=80',
     featured_until: FUTURE,
   },
   {
@@ -67,7 +67,7 @@ const VEHICLES = [
     listing_type: 'sale', status: 'active', ad_tier: 'premium',
     city: 'San Francisco', state: 'CA', zip_code: '94102',
     description: 'The future of adventure trucks. 835hp, 314-mile range, camp kitchen, gear tunnel, and the most innovative pickup ever built. Nearly new with only 1,200 delivery miles.',
-    thumbnail_url: 'https://images.unsplash.com/photo-1693904979153-3da93979b7f2?w=800&q=80',
+    thumbnail_url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&q=80',
     featured_until: FUTURE,
   },
   {
@@ -124,7 +124,7 @@ const VEHICLES = [
     listing_type: 'both', status: 'active', ad_tier: 'basic',
     city: 'Minneapolis', state: 'MN', zip_code: '55401',
     description: 'Zoom-zoom SUV with Nappa leather, Bose premium audio, heads-up display, and Mazda\'s class-leading driving dynamics. Often described as the \"poor man\'s Porsche\".',
-    thumbnail_url: 'https://images.unsplash.com/photo-1625231338895-e612d7a23b90?w=800&q=80',
+    thumbnail_url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80',
   },
   {
     title: '2022 Cadillac Escalade Premium Luxury',
@@ -138,7 +138,7 @@ const VEHICLES = [
     listing_type: 'both', status: 'active', ad_tier: 'premium',
     city: 'New York', state: 'NY', zip_code: '10001',
     description: 'The ultimate American luxury SUV. 38" curved OLED display, AKG Studio Reference audio, Super Cruise hands-free driving, and 7-passenger seating in pure opulence.',
-    thumbnail_url: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=800&q=80',
+    thumbnail_url: 'https://images.unsplash.com/photo-1542362567-b07e54358753?w=800&q=80',
     featured_until: FUTURE,
   },
   {
@@ -194,7 +194,7 @@ const VEHICLES = [
     listing_type: 'both', status: 'active', ad_tier: 'basic',
     city: 'Columbus', state: 'OH', zip_code: '43201',
     description: 'Reliable, fuel-efficient hybrid SUV with 40 MPG city. Honda Sensing safety suite, wireless CarPlay, heated leather seats, and Honda\'s legendary reliability.',
-    thumbnail_url: 'https://images.unsplash.com/photo-1568844293986-ca047a6cde48?w=800&q=80',
+    thumbnail_url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800&q=80',
   },
   {
     title: '2023 Dodge Challenger R/T Scat Pack',
@@ -221,7 +221,7 @@ const VEHICLES = [
     listing_type: 'sale', status: 'active', ad_tier: 'basic',
     city: 'Albuquerque', state: 'NM', zip_code: '87101',
     description: 'Capable mid-size truck with Bilstein shocks, skid plates, off-road tires, and a locking rear differential. Best mid-size truck under $40K.',
-    thumbnail_url: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=800&q=80',
+    thumbnail_url: 'https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=800&q=80',
   },
   {
     title: '2023 Lincoln Navigator Black Label',
@@ -264,7 +264,7 @@ const VEHICLES = [
     listing_type: 'both', status: 'active', ad_tier: 'basic',
     city: 'Raleigh', state: 'NC', zip_code: '27601',
     description: 'World Car of the Year 2023. 361-mile range, 18-minute ultra-fast charging, V2L vehicle-to-load tech. The streamlined aerodynamic design achieves 0.21 Cd drag coefficient.',
-    thumbnail_url: 'https://images.unsplash.com/photo-1682685797507-d44d838b0ac7?w=800&q=80',
+    thumbnail_url: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=800&q=80',
   },
   {
     title: '2021 Lamborghini Urus',
@@ -306,7 +306,7 @@ const VEHICLES = [
     listing_type: 'both', status: 'active', ad_tier: 'featured',
     city: 'Philadelphia', state: 'PA', zip_code: '19101',
     description: 'Acura\'s halo SUV with Sport Hybrid SH-AWD torque vectoring, ELS STUDIO 3D Premium Audio (25 speakers), wireless charging, and the stunning red interior.',
-    thumbnail_url: 'https://images.unsplash.com/photo-1606220838315-056192d5e927?w=800&q=80',
+    thumbnail_url: 'https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800&q=80',
     featured_until: FUTURE,
   },
 ];
