@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { Search, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,48 +45,32 @@ export function HeroSection() {
   const availableModels = make ? POPULAR_MODELS[make] ?? [] : [];
 
   return (
-    <section className="relative overflow-hidden border-b min-h-[520px] lg:min-h-[600px]">
-      {/* Background photo */}
-      <Image
-        src="/hero-bg.jpg"
-        alt="DriveMarket hero"
-        fill
-        priority
-        className="object-cover object-center"
-        sizes="100vw"
-      />
-      {/* Dark gradient overlay for readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/70" />
-
-      <div className="relative z-10 container-page py-12 lg:py-16">
+    <section className="bg-gradient-to-b from-[#eef2ff] to-white border-b">
+      <div className="container-page py-14 lg:py-20">
 
         {/* Headline */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-4 py-1.5 mb-5 text-sm font-medium text-white border border-white/20">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
-            12,847 {t.hero.badge}
-          </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-4 text-white leading-tight drop-shadow-lg">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-3 text-gray-900 leading-tight">
             {t.hero.titleLine1}{" "}
-            <span className="text-blue-300">{t.hero.titleLine2}</span>
+            <span style={{ color: "#0534FF" }}>{t.hero.titleLine2}</span>
           </h1>
-          <p className="text-lg text-white/80 max-w-xl mx-auto leading-relaxed drop-shadow">
+          <p className="text-lg text-gray-500 max-w-xl mx-auto leading-relaxed">
             {t.hero.subtitle}
           </p>
         </div>
 
         {/* Search box */}
         <div className="max-w-3xl mx-auto">
-          <div className="rounded-2xl border border-white/20 shadow-2xl overflow-hidden backdrop-blur-sm">
+          <div className="rounded-2xl border border-gray-200 shadow-xl overflow-hidden bg-white">
             {/* Mode tabs */}
-            <div className="flex">
+            <div className="flex border-b border-gray-200">
               <button
                 onClick={() => setMode("buy")}
                 className={cn(
-                  "flex-1 py-3.5 text-sm font-semibold transition-colors",
+                  "flex-1 py-3 text-sm font-semibold transition-colors",
                   mode === "buy"
                     ? "text-white"
-                    : "bg-white/10 text-white/70 hover:text-white hover:bg-white/20"
+                    : "bg-gray-50 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
                 )}
                 style={mode === "buy" ? { backgroundColor: "#0534FF" } : {}}
               >
@@ -96,10 +79,10 @@ export function HeroSection() {
               <button
                 onClick={() => setMode("rent")}
                 className={cn(
-                  "flex-1 py-3.5 text-sm font-semibold transition-colors",
+                  "flex-1 py-3 text-sm font-semibold transition-colors border-l border-gray-200",
                   mode === "rent"
                     ? "text-white"
-                    : "bg-white/10 text-white/70 hover:text-white hover:bg-white/20"
+                    : "bg-gray-50 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
                 )}
                 style={mode === "rent" ? { backgroundColor: "#0534FF" } : {}}
               >
@@ -108,7 +91,7 @@ export function HeroSection() {
             </div>
 
             {/* Inputs */}
-            <div className="bg-white dark:bg-card p-4 flex flex-col sm:flex-row gap-2">
+            <div className="p-4 flex flex-col sm:flex-row gap-2">
               <Select value={make} onValueChange={(v) => { setMake(v); setModel(""); }}>
                 <SelectTrigger className="flex-1 h-12">
                   <SelectValue placeholder={t.hero.anyMake} />
@@ -162,8 +145,8 @@ export function HeroSection() {
         </div>
 
         {/* Popular links */}
-        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 justify-center">
-          <span className="text-white/60 text-sm">{t.hero.popular}</span>
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 justify-center">
+          <span className="text-gray-400 text-sm">{t.hero.popular}</span>
           {["Tesla Model Y", "Toyota RAV4", "Ford F-150", "BMW X5"].map((label) => (
             <button
               key={label}
@@ -173,7 +156,8 @@ export function HeroSection() {
                   `/vehicles?listing_type=${mode === "buy" ? "sale" : "rent"}&make=${m}&model=${label.replace(m + " ", "")}`
                 );
               }}
-              className="text-sm font-medium text-blue-300 hover:text-white hover:underline underline-offset-2 transition-colors"
+              className="text-sm font-medium hover:underline underline-offset-2 transition-colors"
+              style={{ color: "#0534FF" }}
             >
               {label}
             </button>
@@ -181,13 +165,13 @@ export function HeroSection() {
         </div>
 
         {/* Stats */}
-        <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-lg mx-auto">
+        <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-lg mx-auto">
           {t.hero.stats.map(({ value, label }) => (
             <div key={label} className="text-center">
-              <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow">
+              <div className="text-2xl sm:text-3xl font-bold text-gray-900">
                 {value}
               </div>
-              <div className="text-xs sm:text-sm text-white/65 mt-1">
+              <div className="text-xs sm:text-sm text-gray-400 mt-1">
                 {label}
               </div>
             </div>
